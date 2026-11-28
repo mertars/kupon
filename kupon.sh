@@ -82,8 +82,8 @@ python_kur() {
   fi
   adim "Python ortamı kuruluyor (py/.venv)"
   [ -x "$VPY" ] || "$PY" -m venv "$VENV"
-  "$VPY" -m pip install -q --upgrade pip
-  "$VPY" -m pip install -q -e "py[dev]"
+  calistir_ozetle '^$' "$VPY" -m pip install -q --upgrade pip
+  calistir_ozetle '^$' "$VPY" -m pip install -q -e "py[dev]"
   printf '%s' "$ozet" > "$isaret"
   bilgi "Tamam."
 }
@@ -175,10 +175,9 @@ guncelle() {
 
   if anahtar_var; then
     adim "Oranlar güncelleniyor (The Odds API)"
-    bilgi "Önce:  $(kredi_satiri)"
     # Kredi sınırı kodda zorunlu: aşılacaksa çağrı yapılmaz, Süper Lig için yedek kaynak kullanılır.
     "$VPY" -m kupon.guncel cek
-    bilgi "Sonra: $(kredi_satiri)"
+    bilgi "$(kredi_satiri)"
   else
     adim "Oranlar güncelleniyor (yedek: football-data.co.uk, yalnızca Süper Lig)"
     bilgi "ODDS_API_KEY yok; Şampiyonlar Ligi oranları gelmez."

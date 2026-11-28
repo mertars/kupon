@@ -51,6 +51,12 @@ def main(argv: list[str] | None = None) -> int:
             print("  uyarı:", x)
     if a.komut == "cek":
         api = OddsApi(eslestirici=ApiTakimEslestirici.veritabanindan(maclari_yukle()))
+        try:
+            # Ücretsiz çağrı: API'nin kendi kredi sayacını deftere yazar. Böylece bütçe kontrolü,
+            # bu klasörün yerel defteri eksik olsa bile (yeni klon, başka makine) doğru sayar.
+            api.sporlar()
+        except (AnahtarYok, ApiHatasi) as e:
+            print(f"Kredi sayacı okunamadı: {e}", file=sys.stderr)
         ligler = list(LIGLER) if a.lig == "hepsi" else [a.lig]
         print(f"Tahmini maliyet: {len(ligler) * tahmini_maliyet(a.pazar, a.bolge)} kredi "
               f"(bu ay {depo.bu_ay_kullanilan(api.con)} / {aylik_sinir()} harcandı)")
