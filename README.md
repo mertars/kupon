@@ -17,7 +17,7 @@ Veri kalitesi: [docs/veri_raporu.md](docs/veri_raporu.md)
 | Süper Lig modeli (Dixon-Coles + Elo) ve walk-forward test | hazır, testli — [model raporu](docs/model_raporu.md): piyasayı geçmiyor, değer simülasyonunda kâr yok |
 | Güncel oranlar (The Odds API + fixtures.csv yedeği), SL + ŞL | hazır, testli — [deneme raporu](docs/oran_denemesi.md) |
 | Kupon motoru (piyasa olasılığı, 3 profil) ve kendi oranlarınla hesap | hazır, testli (komut satırı + JSON) |
-| Arayüz | henüz yok |
+| Arayüz (Kuponlar, Maçlar, Maç detayı, Oranlarım) | hazır — yalnızca JSON okur, yerelde çalışır |
 
 ## Kurulum
 
@@ -33,7 +33,8 @@ py/.venv/bin/python -m kupon.oneri oner --kupon 3 --mac 3
 py/.venv/bin/python -m kupon.oneri oranlarim K1 1,85 2,10 1,70
 cd py && .venv/bin/python -m pytest -q     # testler
 
-cd web && npm install && npm run dev       # http://localhost:3000
+py/.venv/bin/python -m kupon.arayuz       # maç detayları (kupon.guncel cek bunu da üretir)
+cd web && npm install && npm run build && npm start   # http://127.0.0.1:3000
 ```
 
 ## Veri akışı

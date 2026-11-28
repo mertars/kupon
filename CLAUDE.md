@@ -76,7 +76,9 @@ py/        Python paketi `kupon` (pip ile kurulur: pip install -e "py[dev]")
   kupon/kopru.py  SQLite → data/export/*.json
   veri/takim_adlari.csv  kaynak adı → takim_id + standart ad (sezon aralıklı)
   tests/
-web/       Next.js arayüzü; sadece data/export/*.json okur
+web/       Next.js arayüzü; sadece data/export/*.json okur ve gösterir, hiçbir sayıyı hesaplamaz.
+           Formlar (kupon oluştur, oranlarım) Python komutunu çalıştırır; sonuç yine JSON'dan okunur.
+           Sunucu yalnızca 127.0.0.1'de dinler (giriş/hesap yok, kişisel kullanım).
 data/      ham/ (CSV), kupon.sqlite, export/ — hepsi .gitignore'da, komutla üretilir
 docs/      arastirma.md, veri_raporu.md, model_raporu.md, img/ (üretilir, commit'lenir)
 ```
@@ -108,7 +110,8 @@ py/.venv/bin/python -m kupon.guncel kredi        # bu ayki kredi kullanımı
 py/.venv/bin/python -m kupon.oneri oner --kupon 3 --mac 3 --bas 2026-11-29 --bit 2026-12-01
 py/.venv/bin/python -m kupon.oneri oranlarim K1 1,85 2,10 1,70   # kendi sitenin oranlarıyla hesap
 cd py && .venv/bin/python -m pytest -q        # testler
-cd web && npm install && npm run dev          # arayüz (önce JSON üretilmiş olmalı)
+py/.venv/bin/python -m kupon.arayuz          # maç detayları JSON'u (kupon.guncel komutları da üretir)
+cd web && npm install && npm run build && npm start   # arayüz: http://127.0.0.1:3000 (yalnızca yerel)
 ```
 
 ## Veri kuralları

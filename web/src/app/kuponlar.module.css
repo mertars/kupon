@@ -1,0 +1,40 @@
+.formBolum { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+
+.kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+
+.kart { background: var(--yuzey); border-top: 3px solid var(--metin); padding: 12px 14px 14px; }
+.kartBaslik { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--cizgi-guclu); padding-bottom: 6px; }
+.kuponNo { font-family: var(--yazi-dar); font-weight: 700; font-size: 26px; line-height: 1; }
+.profil { font-family: var(--yazi-dar); font-weight: 600; font-size: 19px; text-transform: uppercase; letter-spacing: 0.04em; }
+.bant { margin-left: auto; font-size: 11px; color: var(--soluk); }
+
+.secimler { list-style: none; }
+.secim { padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
+.secimUst { display: flex; align-items: baseline; gap: 8px; }
+.zaman { color: var(--soluk); font-size: 12px; white-space: nowrap; }
+.mac { font-weight: 600; }
+.secimAlt { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; align-items: baseline; margin-top: 2px; }
+.secimAdi { color: var(--ikincil); }
+.olasilik { font-weight: 600; text-align: right; }
+.oran { font-weight: 600; text-align: right; min-width: 40px; }
+.bahisci { grid-column: 1 / -1; font-size: 11px; color: var(--soluk); }
+.model { font-size: 11px; color: var(--soluk); margin-top: 2px; }
+
+.ozet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-top: 10px; }
+.ozet dt { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soluk); }
+.ozet dd { font-weight: 600; }
+.buyuk { font-family: var(--yazi-dar); font-size: 24px; line-height: 1.1; font-weight: 700; }
+.negatif dd { color: var(--vurgu); }
+.negatifNot { margin-top: 8px; font-size: 12px; color: var(--ikincil); border-left: 3px solid var(--vurgu); padding-left: 8px; }
+
+.risk { display: inline-flex; align-items: center; gap: 6px; }
+.riskCubuk { display: inline-flex; gap: 2px; }
+.riskDolu, .riskBos { width: 12px; height: 8px; display: inline-block; }
+.riskDolu { background: var(--metin); }
+.riskBos { background: var(--cubuk-zemin); }
+.riskMetin { font-family: var(--yazi-dar); font-size: 18px; font-weight: 700; text-transform: uppercase; }
+
+.notlar { margin-top: 24px; max-width: 900px; }
+.notlar ul { padding-left: 18px; color: var(--ikincil); font-size: 12px; }
+.notlar li + li { margin-top: 3px; }
+.enIyiNot { margin-top: 6px; font-size: 11px; color: var(--soluk); }

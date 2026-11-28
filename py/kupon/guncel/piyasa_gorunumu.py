@@ -50,6 +50,8 @@ def _pazar_gorunumu(g: pd.DataFrame, pazar: str) -> dict | None:
         "referans": ref, "referans_adi": adlar[ref], "referans_guncelleme": guncelleme.get(ref),
         "marj": marj, "bahisci_sayisi": len(gercek),
         "bahisci_marjlari": {adlar[b]: m for b, m in sorted(marjlar.items(), key=lambda x: x[1])},
+        "bahisciler": [{"bahisci": b, "ad": adlar[b], "oranlar": gercek[b], "marj": marjlar[b],
+                        "guncelleme": guncelleme.get(b)} for b in sorted(gercek, key=lambda b: marjlar[b])],
         "secenekler": secenekler,
     }
 

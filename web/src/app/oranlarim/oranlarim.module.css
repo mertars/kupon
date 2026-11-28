@@ -1,0 +1,24 @@
+.sekmeler { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin-bottom: 12px; }
+.sekmeler a { padding: 4px 12px; border: 1px solid var(--cizgi); color: var(--ikincil); }
+.sekmeler a:hover { text-decoration: none; border-color: var(--cizgi-guclu); color: var(--metin); }
+.sekmeler a.secili { background: var(--metin); color: var(--zemin); border-color: var(--metin); }
+.sekmeler > span { margin-left: 12px; }
+.sekmeNo { font-family: var(--yazi-dar); font-weight: 700; font-size: 16px; }
+
+.giris { max-width: 900px; }
+.oranKutusu {
+  width: 150px; height: 30px; padding: 4px 8px; background: var(--yuzey); border: 1px solid var(--cizgi-guclu);
+  font-weight: 600; text-align: right; font-variant-numeric: tabular-nums;
+}
+.dugmeSatiri { display: flex; align-items: center; gap: 14px; margin: 10px 0 6px; max-width: 900px; }
+
+.sonuc { margin-top: 22px; }
+.ozet { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 10px 16px; margin: 6px 0 10px; max-width: 1000px; }
+.ozet dt { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soluk); }
+.buyuk { font-family: var(--yazi-dar); font-size: 26px; font-weight: 700; line-height: 1.1; }
+.negatif dd { color: var(--vurgu); }
+.negatifMetin { color: var(--vurgu); }
+.negatifNot { font-size: 12px; color: var(--ikincil); border-left: 3px solid var(--vurgu); padding-left: 8px; margin-bottom: 12px; max-width: 1000px; }
+.bacaklar { margin-top: 6px; }
+.notlar { margin-top: 8px; padding-left: 18px; font-size: 12px; color: var(--soluk); }
+.bosSonuc { margin-top: 14px; }

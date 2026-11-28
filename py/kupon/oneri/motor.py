@@ -39,6 +39,8 @@ SECIM_ADI = {"1": "1 (ev sahibi)", "X": "X (beraberlik)", "2": "2 (deplasman)", 
 LIG_ADI = {"super_lig": "Süper Lig", "sampiyonlar_ligi": "Şampiyonlar Ligi"}
 LIG_KISA = {"super_lig": "SL", "sampiyonlar_ligi": "ŞL"}
 
+PAZAR_ONEKI = {"1x2": "1X2: ", "au": "2,5 A/Ü: "}
+
 ORAN_YAS_SAAT = 12
 AZ_BAHISCI = 5
 MODEL_AYRISMA = 0.10
@@ -46,7 +48,8 @@ MODEL_AYRISMA = 0.10
 GENEL_NOTLAR = [
     "Olasılıklar piyasanın marjsız (Shin yöntemi) olasılıklarıdır; model tahmini değildir.",
     "Model (Dixon-Coles / Elo) yalnızca ikincil bilgidir: geriye dönük testte piyasayı geçmediği için "
-    "'değer' ya da 'fırsat' etiketi kullanılmaz.",
+    "hiçbir seçim modele göre öne çıkarılmaz.",
+    "Şampiyonlar Ligi maçlarında model ve geçmiş veri yok; yalnızca piyasa olasılığı kullanılır.",
     "Birleşik olasılık maçların birbirinden bağımsız olduğu varsayımıyla hesaplanır.",
     "Beklenen getiri bahisçi marjı yüzünden normalde negatiftir. Olasılıklar tahmindir; kayıp her zaman mümkündür.",
 ]
@@ -103,7 +106,7 @@ class Secenek:
 
 def _model_bilgisi(mac: dict, pazar: str, secim: str, baglam) -> tuple[dict | None, list[str]]:
     if mac["lig"] != "super_lig":
-        return None, ["Şampiyonlar Ligi: model yok, yalnızca piyasa olasılığı"]
+        return None, []  # genel notta belirtiliyor; her seçimde tekrar edilmez
     if baglam is None:
         return None, ["Model bilgisi hesaplanmadı"]
     if not (mac["ev_id"] and mac["dep_id"]):
@@ -127,9 +130,10 @@ def secenekleri_olustur(maclar: list[dict], baglam=None, simdi: dt.datetime | No
             for secim, s in v["secenekler"].items():
                 u = []
                 if v["referans"] != "pinnacle":
-                    u.append(f"Referans bahisçi {v['referans_adi']} (Pinnacle yok); marj %{100 * v['marj']:.1f}")
+                    marj = f"{100 * v['marj']:.1f}".replace(".", ",")
+                    u.append(f"{PAZAR_ONEKI[pazar]}referans bahisçi {v['referans_adi']} (Pinnacle yok); marj %{marj}")
                 if v["bahisci_sayisi"] < AZ_BAHISCI:
-                    u.append(f"Yalnızca {v['bahisci_sayisi']} bahisçi")
+                    u.append(f"{PAZAR_ONEKI[pazar]}yalnızca {v['bahisci_sayisi']} bahisçi")
                 if yas > ORAN_YAS_SAAT:
                     u.append(f"Oranlar {yas:.0f} saat önce çekildi")
                 if m["kaynak"] == "fd_fixtures":
@@ -141,7 +145,7 @@ def secenekleri_olustur(maclar: list[dict], baglam=None, simdi: dt.datetime | No
                 u += mu
                 if model and abs(model["dixon_coles"] - s["olasilik"]) >= MODEL_AYRISMA:
                     u.append(f"Model ile piyasa {100 * abs(model['dixon_coles'] - s['olasilik']):.0f} puan ayrışıyor: "
-                             "belirsizlik işareti (model piyasayı geçmediği için fırsat sayılmaz)")
+                             "belirsizlik işareti (model piyasayı geçmedi)")
                 sonuc.append(Secenek(m, pazar, secim, s["olasilik"], s["oran"], v["marj"], s["en_iyi_oran"],
                                      s["en_iyi_bahisci"], v["referans_adi"], model, u))
     return sonuc

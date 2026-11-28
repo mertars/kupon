@@ -289,14 +289,15 @@ def test_model_ikincil_ve_deger_etiketi_yok(ornek_maclar):
     sampiyon = next(s for s in r["kuponlar"][0]["secimler"] if s["lig"] == "sampiyonlar_ligi")
     assert sl["olasilik"] == 0.62  # ana olasılık piyasa
     assert sl["model_ikincil"]["dixon_coles"] == 0.30
-    assert any("ayrışıyor" in u and "fırsat sayılmaz" in u for u in sl["uyarilar"])
+    assert any("ayrışıyor" in u and "belirsizlik" in u for u in sl["uyarilar"])
     assert any("8 maç" in u for u in sl["uyarilar"])
     assert sampiyon["model_ikincil"] is None and any("Pinnacle yok" in u for u in sampiyon["uyarilar"])
+    assert any("Şampiyonlar Ligi" in n for n in r["notlar"])
 
     metin = json.dumps(r, ensure_ascii=False).casefold()
     for anahtar in ('"deger"', '"değer"', '"value"', '"edge"'):
         assert anahtar not in metin
-    for yasak in ("garanti", "banko", "güvenli", "kesin", "kaçmaz", "risksiz", "sağlam kupon", "%100"):
+    for yasak in ("garanti", "banko", "güvenli", "kesin", "kaçmaz", "risksiz", "sağlam kupon", "%100", "değer", "fırsat"):
         assert yasak not in metin, yasak
 
 

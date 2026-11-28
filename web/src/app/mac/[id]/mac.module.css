@@ -1,0 +1,23 @@
+.skorBasligi { border-bottom: 3px solid var(--metin); padding: 8px 0 10px; margin-bottom: 16px; }
+.ligSatiri { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; color: var(--ikincil); }
+.takimlar {
+  font-family: var(--yazi-dar); font-weight: 700; font-size: 42px; line-height: 1.05;
+  letter-spacing: 0.02em; display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 4px;
+}
+.karsi { color: var(--soluk); }
+
+.izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 8px 28px; }
+.bolum { margin-bottom: 22px; }
+.alt { margin-top: 6px; margin-bottom: 8px; }
+.bahisciTablo td, .bahisciTablo th { padding-top: 3px; padding-bottom: 3px; }
+.enIyi { font-weight: 700; color: var(--metin); text-decoration: underline; text-underline-offset: 3px; }
+
+.altBaslik { font-size: 13px; font-weight: 600; margin: 2px 0 4px; }
+.sonuc { display: inline-block; width: 20px; line-height: 18px; font-size: 11px; font-weight: 700; text-align: center; }
+.sG { background: var(--metin); color: var(--zemin); }
+.sB { border: 1px solid var(--cizgi-guclu); color: var(--ikincil); }
+.sM { color: var(--soluk); border: 1px solid var(--cizgi); }
+
+.ikincil { font-family: var(--yazi); font-size: 10px; letter-spacing: 0.06em; color: var(--soluk); border: 1px solid var(--cizgi-guclu); padding: 0 5px; margin-left: 6px; vertical-align: 2px; }
+.modelNot { font-size: 12px; color: var(--ikincil); border-left: 3px solid var(--cizgi-guclu); padding-left: 8px; margin-top: 6px; }
+.ikili { max-width: 640px; }

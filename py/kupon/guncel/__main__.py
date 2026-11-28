@@ -68,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.komut in ("cek", "yedek", "maclar"):
         ms = maclari_yaz()
         print(f"guncel_maclar.json: {len(ms)} yaklaşan maç")
+        from kupon import arayuz
+        print(f"mac_detaylari.json → {arayuz.yaz()}")
     return 0
 
 
