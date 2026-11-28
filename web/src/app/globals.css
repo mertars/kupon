@@ -1,0 +1,25 @@
+/* Geçici temel stil. Tasarım kuralları: CLAUDE.md → "Tasarım kuralları". */
+:root {
+  --zemin: #0f1113;
+  --yuzey: #16191c;
+  --cizgi: #262a2f;
+  --metin: #e6e4df;
+  --soluk: #8b9097;
+  --vurgu: #d9c48a;
+  --uyari: #d08a5b;
+  --yazi: "Helvetica Neue", Arial, system-ui, sans-serif;
+  --yazi-baslik: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { background: var(--zemin); color: var(--metin); }
+
+body {
+  font-family: var(--yazi);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
