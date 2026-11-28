@@ -55,12 +55,13 @@ modele göre kupon önerir.
 ```
 py/        Python paketi `kupon` (pip ile kurulur: pip install -e "py[dev]")
   kupon/veri/   indir.py, birlestir.py, takimlar.py, sutunlar.py, rapor.py
+  kupon/model/   dixon_coles.py, elo.py, piyasa.py (Shin), geriye_test.py, deger.py, tahmin.py, rapor.py
   kupon/kopru.py  SQLite → data/export/*.json
   veri/takim_adlari.csv  kaynak adı → takim_id + standart ad (sezon aralıklı)
   tests/
 web/       Next.js arayüzü; sadece data/export/*.json okur
 data/      ham/ (CSV), kupon.sqlite, export/ — hepsi .gitignore'da, komutla üretilir
-docs/      arastirma.md, veri_raporu.md (üretilir, commit'lenir)
+docs/      arastirma.md, veri_raporu.md, model_raporu.md, img/ (üretilir, commit'lenir)
 ```
 
 - **Köprü:** Python her şeyi SQLite'a yazar. Arayüz veritabanına doğrudan
@@ -77,6 +78,8 @@ docs/      arastirma.md, veri_raporu.md (üretilir, commit'lenir)
 python3 -m venv py/.venv && py/.venv/bin/pip install -e "py[dev]"
 py/.venv/bin/python -m kupon.veri hepsi       # indir + birleştir + rapor + JSON
 py/.venv/bin/python -m kupon.veri birlestir   # internetsiz yeniden üret
+py/.venv/bin/python -m kupon.model geriye-test   # walk-forward test + docs/model_raporu.md (~1,5 dk)
+py/.venv/bin/python -m kupon.model tahmin Galatasaray Fenerbahçe --tarih 2026-12-01
 cd py && .venv/bin/python -m pytest -q        # testler
 cd web && npm install && npm run dev          # arayüz (önce JSON üretilmiş olmalı)
 ```
@@ -91,6 +94,18 @@ cd web && npm install && npm run dev          # arayüz (önce JSON üretilmiş 
   farklı kulüpleri gösteriyorsa sezon aralığı kullanılır.
 - Her veri sorunu kod olarak raporlanır (`docs/veri_raporu.md`). Sessizce
   düzeltme ya da silme yapılmaz.
+
+## Model kuralları
+
+- **Gelecek sızıntısı yok:** bir maç yalnızca tarihi o maçtan kesinlikle önce olan maçlarla tahmin edilir;
+  aynı gün oynanan maçlar birbirini görmez. `kupon.model.veri.egitim_kumesi` tek giriş noktasıdır.
+- `hukmen = 1` maçlar eğitime, Elo güncellemesine ve değerlendirmeye girmez.
+- Model ayarları (ξ, pencere, Elo K/H, değer eşikleri) geriye dönük test sonuçlarına bakılarak
+  **seçilmez.** Bir ayar değişecekse yeni ayar, ayarlamada kullanılmamış maçlarda (devam eden sezon ya da
+  sonrası) ölçülür ve raporda bu ayrım yazılır.
+- Piyasa olasılığı: maç öncesi oran, kaynak sırası Pinnacle → Bet365 → ortalama, marj ayıklama Shin.
+  Hangi kaynağın kullanıldığı maç başına kaydedilir.
+- Rapordaki özet cümleler sayılardan kurallarla üretilir; elle "güzelleştirilmez". Kâr yoksa "çıkmadı" yazılır.
 
 ## Çalışma kuralı
 

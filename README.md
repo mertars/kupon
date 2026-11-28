@@ -14,7 +14,8 @@ Veri kalitesi: [docs/veri_raporu.md](docs/veri_raporu.md)
 | Süper Lig geçmiş veri (football-data.co.uk, 1994-95 → bugün) | hazır, testli |
 | SQLite → JSON köprüsü | hazır, testli |
 | Next.js iskeleti (köprü test sayfası) | derleniyor, tasarım yok |
-| Model (Dixon-Coles + Elo), güncel oranlar, ŞL | henüz yok |
+| Süper Lig modeli (Dixon-Coles + Elo) ve walk-forward test | hazır, testli — [model raporu](docs/model_raporu.md): piyasayı geçmiyor, değer simülasyonunda kâr yok |
+| Güncel oranlar, Şampiyonlar Ligi, kupon arayüzü | henüz yok |
 
 ## Kurulum
 
@@ -23,6 +24,8 @@ cp .env.example .env                       # anahtarları doldur (şimdilik gere
 python3 -m venv py/.venv
 py/.venv/bin/pip install -e "py[dev]"
 py/.venv/bin/python -m kupon.veri hepsi    # indir + birleştir + rapor + JSON
+py/.venv/bin/python -m kupon.model geriye-test            # model testi + docs/model_raporu.md
+py/.venv/bin/python -m kupon.model tahmin Galatasaray Fenerbahçe --tarih 2026-12-01
 cd py && .venv/bin/python -m pytest -q     # testler
 
 cd web && npm install && npm run dev       # http://localhost:3000

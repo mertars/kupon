@@ -473,13 +473,23 @@ def _takim_ozeti(df: pd.DataFrame) -> list[dict]:
 
 
 def yaz_sqlite(df: pd.DataFrame, db_yolu: Path) -> None:
+    """`maclar` tablosunu tek işlemde değiştirir; aynı dosyadaki diğer tablolara
+    (ör. model çıktıları) dokunmaz. Yarıda kalırsa eski tablo yerinde kalır."""
     db_yolu.parent.mkdir(parents=True, exist_ok=True)
-    gecici = db_yolu.with_suffix(".sqlite.tmp")
-    if gecici.exists():
-        gecici.unlink()
-    with sqlite3.connect(gecici) as con:
-        df.to_sql("maclar", con, index=False)
+    con = sqlite3.connect(db_yolu)
+    try:
+        con.execute("DROP TABLE IF EXISTS maclar_yeni")
+        df.to_sql("maclar_yeni", con, index=False)
+        con.execute("BEGIN")
+        con.execute("DROP TABLE IF EXISTS maclar")
+        con.execute("ALTER TABLE maclar_yeni RENAME TO maclar")
         con.execute("CREATE UNIQUE INDEX ix_maclar_id ON maclar(mac_id)")
         con.execute("CREATE INDEX ix_maclar_tarih ON maclar(tarih)")
         con.execute("CREATE INDEX ix_maclar_takim ON maclar(ev_id, dep_id)")
-    gecici.replace(db_yolu)  # yarım kalan yazım eski veritabanını bozmasın
+        con.execute("COMMIT")
+    except Exception:
+        if con.in_transaction:
+            con.execute("ROLLBACK")
+        raise
+    finally:
+        con.close()
