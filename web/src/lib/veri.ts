@@ -7,7 +7,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-export const SEMA_SURUMU = 1;
+export const SEMA_SURUMU = 2;
 
 export type Zarf<T> = {
   sema: number;
@@ -16,6 +16,7 @@ export type Zarf<T> = {
   kaynak: string;
   satir_sayisi: number;
   veri: T[];
+  ust_bilgi?: Record<string, unknown>;
 };
 
 export type Okuma<T> =

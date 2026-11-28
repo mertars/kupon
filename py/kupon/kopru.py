@@ -19,7 +19,7 @@ from pathlib import Path
 
 from kupon.ayarlar import DB_YOLU, EXPORT_DIZINI
 
-SEMA_SURUMU = 1
+SEMA_SURUMU = 2  # 2: isteğe bağlı "ust_bilgi" alanı eklendi (kupon önerileri için)
 
 # ad -> SQL. Arayüzün ihtiyaç duyduğu görünümler burada tanımlanır.
 SORGULAR: dict[str, str] = {
@@ -85,6 +85,22 @@ def disari_aktar(db_yolu: Path = DB_YOLU, hedef: Path = EXPORT_DIZINI,
             gecici.replace(yol)
             yazilan[ad] = yol
     return yazilan
+
+
+def zarf_yaz(ad: str, veri: list, ust_bilgi: dict | None = None, kaynak: str = "kupon.sqlite",
+             hedef: Path = EXPORT_DIZINI) -> Path:
+    """Tek bir JSON zarfı yazar (atomik). `ust_bilgi` isteğe bağlıdır."""
+    hedef.mkdir(parents=True, exist_ok=True)
+    zarf = {"sema": SEMA_SURUMU, "ad": ad,
+            "olusturulma": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "kaynak": kaynak, "satir_sayisi": len(veri), "veri": veri}
+    if ust_bilgi is not None:
+        zarf["ust_bilgi"] = ust_bilgi
+    yol = hedef / f"{ad}.json"
+    gecici = yol.with_suffix(".json.tmp")
+    gecici.write_text(json.dumps(zarf, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    gecici.replace(yol)
+    return yol
 
 
 def main() -> None:

@@ -112,7 +112,7 @@ def markdown(sonuc: dict) -> str:
     a("")
     a("### Gelecek sızıntısına karşı")
     a("")
-    a("- Her test maçı **yalnızca o maçın tarihinden kesinlikle önceki** maçlarla tahmin edildi. Aynı gün oynanan "
+    a("- Her test maçı **yalnızca o maçın gününden önceki** (aynı gün hariç) maçlarla tahmin edildi. Aynı gün oynanan "
       "maçlar birbirini görmez. Bu kural kodda kontrol ediliyor (`DCModeli.egit` ihlalde hata verir) ve testle doğrulanıyor: "
       "gelecekteki skorlar değiştirildiğinde tahmin değişmiyor.")
     a("- **Dixon-Coles** her maç günü yeniden eğitildi (o günden önceki 4 yıl).")

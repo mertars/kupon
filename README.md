@@ -15,7 +15,9 @@ Veri kalitesi: [docs/veri_raporu.md](docs/veri_raporu.md)
 | SQLite → JSON köprüsü | hazır, testli |
 | Next.js iskeleti (köprü test sayfası) | derleniyor, tasarım yok |
 | Süper Lig modeli (Dixon-Coles + Elo) ve walk-forward test | hazır, testli — [model raporu](docs/model_raporu.md): piyasayı geçmiyor, değer simülasyonunda kâr yok |
-| Güncel oranlar, Şampiyonlar Ligi, kupon arayüzü | henüz yok |
+| Güncel oranlar (The Odds API + fixtures.csv yedeği), SL + ŞL | hazır, testli — [deneme raporu](docs/oran_denemesi.md) |
+| Kupon motoru (piyasa olasılığı, 3 profil) ve kendi oranlarınla hesap | hazır, testli (komut satırı + JSON) |
+| Arayüz | henüz yok |
 
 ## Kurulum
 
@@ -26,6 +28,9 @@ py/.venv/bin/pip install -e "py[dev]"
 py/.venv/bin/python -m kupon.veri hepsi    # indir + birleştir + rapor + JSON
 py/.venv/bin/python -m kupon.model geriye-test            # model testi + docs/model_raporu.md
 py/.venv/bin/python -m kupon.model tahmin Galatasaray Fenerbahçe --tarih 2026-12-01
+py/.venv/bin/python -m kupon.guncel cek                  # güncel oranlar (ODDS_API_KEY gerekir)
+py/.venv/bin/python -m kupon.oneri oner --kupon 3 --mac 3
+py/.venv/bin/python -m kupon.oneri oranlarim K1 1,85 2,10 1,70
 cd py && .venv/bin/python -m pytest -q     # testler
 
 cd web && npm install && npm run dev       # http://localhost:3000

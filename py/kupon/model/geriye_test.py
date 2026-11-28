@@ -1,6 +1,6 @@
 """Walk-forward geriye dönük test (yalnızca Süper Lig).
 
-Her test maçı, YALNIZCA o maçın tarihinden kesinlikle önceki ve hükmen
+Her test maçı, YALNIZCA o maçın gününden önceki (aynı gün hariç) ve hükmen
 olmayan maçlarla tahmin edilir:
 - Dixon-Coles: her maç günü için, o günden önceki 4 yıllık veriyle yeniden
   eğitilir.

@@ -10,19 +10,33 @@ modele göre kupon önerir.
 
 **Her maç için gösterilecekler:**
 - Ne oynanacağı: 1 / X / 2 ya da 2.5 alt / üst
-- Model olasılığı
-- Oran ve bahisçisi
-- Oranın ima ettiği olasılık (marjı ayıklanmış)
-- **Değer** = model olasılığı − ima edilen olasılık (yüzde puan)
-- Güven düzeyi
-- Veri kalitesi
-- Riskler
+- **Olasılık = piyasanın marjsız (Shin) olasılığı** (ana olasılık)
+- Oran, bahisçisi ve bahisçi marjı
+- Model olasılığı yalnızca **ikincil** bilgi olarak (bkz. "Olasılık kaynağı")
+- Veri kalitesi ve riskler (uyarılar)
 
 **Her kupon için gösterilecekler:**
 - Birleşik olasılık (maçlar bağımsız varsayılırsa çarpım; bu varsayım da
-  yazılır)
-- Birleşik oran
-- Kuponun riskleri
+  yazılır) ve kaybetme olasılığı
+- Birleşik oran, adil oran ve **beklenen getiri** (marj yüzünden normalde negatif)
+- Risk seviyesi (sabit eşikler) ve kuponun riskleri (aynı gün, aynı lig,
+  bağımlı maç, veri uyarıları)
+
+## Olasılık kaynağı (zorunlu kural)
+
+- Ana olasılık her yerde **piyasanın marjsız (Shin) olasılığıdır.** Referans
+  bahisçi sırası: Pinnacle → Bet365 → bahisçi ortalaması; hangisi kullanıldıysa
+  yazılır.
+- Model (Dixon-Coles / Elo) geriye dönük testte piyasayı geçmedi
+  (`docs/model_raporu.md`). Bu yüzden model yalnızca **ikincil** bilgi olarak,
+  "ikincil" etiketiyle gösterilir.
+- Model, **ayarda kullanılmamış maçlarda** piyasayı anlamlı biçimde geçtiği
+  raporlanana kadar arayüzde, JSON'da ve metinlerde **"değer", "value",
+  "edge", "model fırsat buldu"** ya da benzeri bir ifade/alan **çıkmaz.**
+  Model ile piyasa arasındaki büyük fark yalnızca **belirsizlik uyarısı**
+  olarak gösterilir.
+- Kullanıcının kendi sitesinden girdiği oranlar (ör. Misli) sadece hesap
+  içindir; hiçbir siteden otomatik oran çekilmez.
 
 ## Dil kuralı: "garanti" yok
 
@@ -56,6 +70,9 @@ modele göre kupon önerir.
 py/        Python paketi `kupon` (pip ile kurulur: pip install -e "py[dev]")
   kupon/veri/   indir.py, birlestir.py, takimlar.py, sutunlar.py, rapor.py
   kupon/model/   dixon_coles.py, elo.py, piyasa.py (Shin), geriye_test.py, deger.py, tahmin.py, rapor.py
+  kupon/guncel/  oddsapi.py (The Odds API + kredi defteri), fixtures.py (yedek), piyasa_gorunumu.py, depo.py
+  kupon/oneri/   motor.py (kupon motoru), oranlarim.py (kendi oranların), depo.py
+  veri/api_takim_adlari.csv  The Odds API takım adı → takim_id (yalnızca doğrulanmış eşleşmeler)
   kupon/kopru.py  SQLite → data/export/*.json
   veri/takim_adlari.csv  kaynak adı → takim_id + standart ad (sezon aralıklı)
   tests/
@@ -68,6 +85,11 @@ docs/      arastirma.md, veri_raporu.md, model_raporu.md, img/ (üretilir, commi
   bağlanmaz; `python -m kupon.kopru` komutunun ürettiği JSON zarfını
   (`{sema, ad, olusturulma, kaynak, satir_sayisi, veri}`) okur. Şema
   değişirse `SEMA_SURUMU` artırılır.
+- **The Odds API:** anahtar `ODDS_API_KEY`, yalnızca `x-api-key` başlığıyla
+  gönderilir (URL'ye/loga/veritabanına yazılmaz). Ayda 500 kredi sınırı kodda
+  zorunlu: her ücretli çağrıdan önce tahmini maliyet + bu ayki harcama kontrol
+  edilir; aşılacaksa çağrı yapılmaz. Her çekim tarih damgası ve ham yanıtla
+  `oran_cekimleri` / `oran_kayitlari` tablolarına yazılır (üzerine yazılmaz).
 - **Gizli anahtarlar** sadece kökteki `.env` dosyasında durur
   (`.env.example` şablondur). Kodda, logda ve JSON çıktılarında anahtar
   bulunmaz. Arayüze anahtar gönderilmez.
@@ -80,6 +102,11 @@ py/.venv/bin/python -m kupon.veri hepsi       # indir + birleştir + rapor + JSO
 py/.venv/bin/python -m kupon.veri birlestir   # internetsiz yeniden üret
 py/.venv/bin/python -m kupon.model geriye-test   # walk-forward test + docs/model_raporu.md (~1,5 dk)
 py/.venv/bin/python -m kupon.model tahmin Galatasaray Fenerbahçe --tarih 2026-12-01
+py/.venv/bin/python -m kupon.guncel cek          # The Odds API: SL + ŞL, 1X2 + 2.5 A/Ü (~4 kredi)
+py/.venv/bin/python -m kupon.guncel yedek        # Süper Lig yedek: fixtures.csv (kredisiz)
+py/.venv/bin/python -m kupon.guncel kredi        # bu ayki kredi kullanımı
+py/.venv/bin/python -m kupon.oneri oner --kupon 3 --mac 3 --bas 2026-11-29 --bit 2026-12-01
+py/.venv/bin/python -m kupon.oneri oranlarim K1 1,85 2,10 1,70   # kendi sitenin oranlarıyla hesap
 cd py && .venv/bin/python -m pytest -q        # testler
 cd web && npm install && npm run dev          # arayüz (önce JSON üretilmiş olmalı)
 ```
@@ -97,7 +124,7 @@ cd web && npm install && npm run dev          # arayüz (önce JSON üretilmiş 
 
 ## Model kuralları
 
-- **Gelecek sızıntısı yok:** bir maç yalnızca tarihi o maçtan kesinlikle önce olan maçlarla tahmin edilir;
+- **Gelecek sızıntısı yok:** bir maç yalnızca o maçın gününden önce (aynı gün hariç) oynanan maçlarla tahmin edilir;
   aynı gün oynanan maçlar birbirini görmez. `kupon.model.veri.egitim_kumesi` tek giriş noktasıdır.
 - `hukmen = 1` maçlar eğitime, Elo güncellemesine ve değerlendirmeye girmez.
 - Model ayarları (ξ, pencere, Elo K/H, değer eşikleri) geriye dönük test sonuçlarına bakılarak

@@ -18,7 +18,7 @@ Bu rapor otomatik üretilir. Özet cümleler sayılardan kurallarla türetilir.
 
 ### Gelecek sızıntısına karşı
 
-- Her test maçı **yalnızca o maçın tarihinden kesinlikle önceki** maçlarla tahmin edildi. Aynı gün oynanan maçlar birbirini görmez. Bu kural kodda kontrol ediliyor (`DCModeli.egit` ihlalde hata verir) ve testle doğrulanıyor: gelecekteki skorlar değiştirildiğinde tahmin değişmiyor.
+- Her test maçı **yalnızca o maçın gününden önceki** (aynı gün hariç) maçlarla tahmin edildi. Aynı gün oynanan maçlar birbirini görmez. Bu kural kodda kontrol ediliyor (`DCModeli.egit` ihlalde hata verir) ve testle doğrulanıyor: gelecekteki skorlar değiştirildiğinde tahmin değişmiyor.
 - **Dixon-Coles** her maç günü yeniden eğitildi (o günden önceki 4 yıl).
 - **Elo** puanları kronolojik güncellendi; maç öncesi puan kullanıldı. Elo puanını 1X2'ye çeviren sıralı lojistik model her test sezonunun başında, o tarihten önceki 10 sezonla eğitildi.
 - **Hükmen** (`hukmen = 1`) maçlar ne eğitime ne değerlendirmeye girdi; Elo puanını da değiştirmedi.

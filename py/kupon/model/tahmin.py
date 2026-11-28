@@ -58,46 +58,63 @@ def _veri(db_yolu: Path) -> pd.DataFrame:
     return maclari_yukle(db_yolu)
 
 
+class ModelBaglami:
+    """Verilen tarihten önceki veriyle bir kez eğitilir, birçok maç için tahmin üretir.
+    Kupon motoru bunu kullanır; `tahmin_et` tek maçlık kısayoldur."""
+
+    def __init__(self, tarih: str | dt.date | pd.Timestamp | None = None, df: pd.DataFrame | None = None,
+                 db_yolu: Path = DB_YOLU):
+        self.df = _veri(Path(db_yolu)) if df is None else df
+        self.tarih = pd.Timestamp(tarih) if tarih is not None else pd.Timestamp(dt.date.today())
+        self.sezon = sezon_adi(self.tarih)
+        self.dc = DCModeli().egit(egitim_kumesi(self.df, self.tarih, PENCERE_GUN), self.tarih)
+        gecmis = self.df[self.df["tarih"] < self.tarih]
+        self.elo = EloSistemi()
+        puanlar = self.elo.oynat(gecmis)
+        lv = gecmis.join(puanlar)
+        lv = lv[(lv["hukmen"] == 0) & (lv["sezon_yili"] >= int(self.sezon[:4]) - LOJIT_SEZON)]
+        self.lojit = SiraliLojit().egit((lv["elo_ev"] - lv["elo_dep"]).to_numpy(), lv["ms_sonuc"].to_numpy())
+
+    def takim_bul(self, ad: str) -> str:
+        return takim_bul(ad, self.df)
+
+    def tahmin(self, ev_id: str, dep_id: str, mac_tarihi: str | dt.date | pd.Timestamp | None = None) -> dict:
+        if ev_id == dep_id:
+            raise ValueError("Ev ve deplasman aynı takım")
+        mac_tarihi = pd.Timestamp(mac_tarihi) if mac_tarihi is not None else self.tarih
+        if mac_tarihi < self.tarih:
+            raise ValueError("Maç tarihi model tarihinden önce: model o maçın sonrasını görmüş olabilir")
+        sezon = sezon_adi(mac_tarihi)
+        t = self.dc.tahmin(ev_id, dep_id)
+        r_ev, ev_bas = self.elo.tahmin_puani(ev_id, sezon)
+        r_dep, dep_bas = self.elo.tahmin_puani(dep_id, sezon)
+        pe = self.lojit.olasilik(r_ev - r_dep)[0]
+
+        uyarilar = []
+        for tid, yedek, n in ((ev_id, t.ev_yedek, t.ev_mac), (dep_id, t.dep_yedek, t.dep_mac)):
+            if yedek:
+                uyarilar.append(f"{tid}: son 4 yılda Süper Lig maçı yok; Dixon-Coles en zayıf 3 takımın ortalamasını kullandı")
+            elif n < 20:
+                uyarilar.append(f"{tid}: son 4 yılda yalnızca {n} maç; parametre belirsizliği yüksek")
+        for tid, bas in ((ev_id, ev_bas), (dep_id, dep_bas)):
+            if bas:
+                uyarilar.append(f"{tid}: önceki sezonda ligde değil; Elo yükselen takım başlangıç puanını kullandı")
+        gun = (mac_tarihi - self.dc.son_egitim_tarihi).days
+        if gun > 30:
+            uyarilar.append(f"Son eğitim maçı {self.dc.son_egitim_tarihi.date()}; veri {gun} gün eski")
+
+        return {
+            "ev": ev_id, "dep": dep_id, "tarih": mac_tarihi.date().isoformat(), "sezon": sezon,
+            "dixon_coles": {"1": t.p1, "X": t.px, "2": t.p2, "ust_2_5": t.ust25, "alt_2_5": t.alt25,
+                            "beklenen_gol_ev": t.lambda_ev, "beklenen_gol_dep": t.lambda_dep},
+            "elo": {"1": float(pe[0]), "X": float(pe[1]), "2": float(pe[2]), "puan_ev": r_ev, "puan_dep": r_dep},
+            "egitim": {"dc_mac": self.dc.egitim_mac, "son_mac_tarihi": self.dc.son_egitim_tarihi.date().isoformat(),
+                       "ev_mac_4yil": t.ev_mac, "dep_mac_4yil": t.dep_mac},
+            "uyarilar": uyarilar,
+        }
+
+
 def tahmin_et(ev: str, dep: str, tarih: str | dt.date | None = None, db_yolu: Path = DB_YOLU,
               df: pd.DataFrame | None = None) -> dict:
-    df = _veri(Path(db_yolu)) if df is None else df
-    tarih = pd.Timestamp(tarih) if tarih is not None else pd.Timestamp(dt.date.today())
-    ev_id, dep_id = takim_bul(ev, df), takim_bul(dep, df)
-    if ev_id == dep_id:
-        raise ValueError("Ev ve deplasman aynı takım")
-    sezon = sezon_adi(tarih)
-
-    dc = DCModeli().egit(egitim_kumesi(df, tarih, PENCERE_GUN), tarih)
-    t = dc.tahmin(ev_id, dep_id)
-
-    gecmis = df[df["tarih"] < tarih]
-    elo = EloSistemi()
-    puanlar = elo.oynat(gecmis)
-    lojit_veri = gecmis.join(puanlar)
-    lojit_veri = lojit_veri[(lojit_veri["hukmen"] == 0) & (lojit_veri["sezon_yili"] >= int(sezon[:4]) - LOJIT_SEZON)]
-    lojit = SiraliLojit().egit((lojit_veri["elo_ev"] - lojit_veri["elo_dep"]).to_numpy(), lojit_veri["ms_sonuc"].to_numpy())
-    r_ev, ev_bas = elo.tahmin_puani(ev_id, sezon)
-    r_dep, dep_bas = elo.tahmin_puani(dep_id, sezon)
-    pe = lojit.olasilik(r_ev - r_dep)[0]
-
-    uyarilar = []
-    for tid, yedek, n in ((ev_id, t.ev_yedek, t.ev_mac), (dep_id, t.dep_yedek, t.dep_mac)):
-        if yedek:
-            uyarilar.append(f"{tid}: son 4 yılda Süper Lig maçı yok; Dixon-Coles en zayıf 3 takımın ortalamasını kullandı")
-        elif n < 20:
-            uyarilar.append(f"{tid}: son 4 yılda yalnızca {n} maç; parametre belirsizliği yüksek")
-    for tid, bas in ((ev_id, ev_bas), (dep_id, dep_bas)):
-        if bas:
-            uyarilar.append(f"{tid}: önceki sezonda ligde değil; Elo yükselen takım başlangıç puanını kullandı")
-    if (tarih - dc.son_egitim_tarihi).days > 30:
-        uyarilar.append(f"Son eğitim maçı {dc.son_egitim_tarihi.date()}; veri {(tarih - dc.son_egitim_tarihi).days} gün eski")
-
-    return {
-        "ev": ev_id, "dep": dep_id, "tarih": tarih.date().isoformat(), "sezon": sezon,
-        "dixon_coles": {"1": t.p1, "X": t.px, "2": t.p2, "ust_2_5": t.ust25, "alt_2_5": t.alt25,
-                        "beklenen_gol_ev": t.lambda_ev, "beklenen_gol_dep": t.lambda_dep},
-        "elo": {"1": float(pe[0]), "X": float(pe[1]), "2": float(pe[2]), "puan_ev": r_ev, "puan_dep": r_dep},
-        "egitim": {"dc_mac": dc.egitim_mac, "son_mac_tarihi": dc.son_egitim_tarihi.date().isoformat(),
-                   "ev_mac_4yil": t.ev_mac, "dep_mac_4yil": t.dep_mac},
-        "uyarilar": uyarilar,
-    }
+    b = ModelBaglami(tarih, df=df, db_yolu=db_yolu)
+    return b.tahmin(b.takim_bul(ev), b.takim_bul(dep))

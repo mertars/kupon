@@ -25,7 +25,7 @@ def maclari_yukle(db_yolu: Path = DB_YOLU) -> pd.DataFrame:
 
 
 def egitim_kumesi(df: pd.DataFrame, tarih: pd.Timestamp, pencere_gun: int | None = None) -> pd.DataFrame:
-    """`tarih`ten kesinlikle önceki, hükmen olmayan maçlar."""
+    """`tarih` gününden önceki (aynı gün hariç), hükmen olmayan maçlar."""
     maske = (df["tarih"] < tarih) & (df["hukmen"] == 0)
     if pencere_gun is not None:
         maske &= df["tarih"] >= tarih - pd.Timedelta(days=pencere_gun)
