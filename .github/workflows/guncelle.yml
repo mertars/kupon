@@ -96,6 +96,8 @@ jobs:
           done
           mkdir -p "$RUNNER_TEMP/yayin"
           cp data/export/kuponlar.json data/export/mac_detaylari.json data/export/guncelleme.json "$RUNNER_TEMP/yayin/"
+          # Veri komutları izlenen raporları (docs/*.md) yeniden yazar; bunlar main'e gitmez, atılır.
+          git reset -q --hard
           git switch --orphan veri
           git rm -rq --cached . 2>/dev/null || true
           cp "$RUNNER_TEMP"/yayin/*.json .
