@@ -11,7 +11,10 @@ import { kokDizin } from "./veri";
 export type CalismaSonucu = { ok: boolean; stdout: string; stderr: string; komut: string };
 
 export function pythonYolu(): string {
-  return process.env.KUPON_PYTHON ?? path.join(kokDizin(), "py", ".venv", "bin", "python");
+  if (process.env.KUPON_PYTHON) return process.env.KUPON_PYTHON;
+  return process.platform === "win32"
+    ? path.join(kokDizin(), "py", ".venv", "Scripts", "python.exe")
+    : path.join(kokDizin(), "py", ".venv", "bin", "python");
 }
 
 /** Kullanıcıya gösterilecek, elle çalıştırılabilir komut metni. */
