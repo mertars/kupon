@@ -1,22 +1,22 @@
 /*
  * Kupon — tasarım sistemi (CLAUDE.md "Tasarım kuralları").
- * Spor gazetesi / skor tablosu: koyu, sakin, veri yoğun. Tek vurgu rengi
- * (amber) yalnızca dikkat anlamı taşır: negatif beklenen getiri, uyarılar.
+ * Spor gazetesi / skor tablosu: koyu, sakin, veri yoğun ama okunur.
+ * Tek vurgu rengi (amber) yalnızca dikkat anlamı taşır: negatif beklenen getiri, uyarı etiketleri.
+ * Okunabilirlik: gövde 15px, ikincil yazı en az 13px; metin renkleri zemine karşı en az 7:1 kontrast.
  */
 :root {
   color-scheme: dark;
   --zemin: #0f1011;
-  --yuzey: #16181a;
-  --yuzey-2: #1c1f22;
-  --cizgi: #2a2d31;
-  --cizgi-guclu: #44484e;
-  --metin: #ece9e2;
-  --ikincil: #b3b5b8;
-  --soluk: #82868c;
-  --cubuk: #6f747b;
-  --cubuk-zemin: #24272a;
-  --vurgu: #e2a53b;
-  --vurgu-zemin: rgba(226, 165, 59, 0.08);
+  --yuzey: #17191c;
+  --yuzey-2: #1f2226;
+  --cizgi: #2e3237;
+  --cizgi-guclu: #4a4f56;
+  --metin: #f2efe9;      /* ~17:1 */
+  --ikincil: #c9ccd0;    /* ~12:1 */
+  --soluk: #a8acb2;      /* ~8:1  */
+  --cubuk: #8a9097;
+  --cubuk-zemin: #2a2e33;
+  --vurgu: #eaae4a;      /* ~10:1 */
 
   --yazi: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --yazi-dar: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
@@ -28,8 +28,8 @@ html, body { background: var(--zemin); color: var(--metin); }
 
 body {
   font-family: var(--yazi);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -43,8 +43,12 @@ button, input, select { font: inherit; color: inherit; }
 
 code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 12px;
+  font-size: 13px;
   background: var(--yuzey-2);
   border: 1px solid var(--cizgi);
-  padding: 1px 5px;
+  padding: 1px 6px;
 }
+
+/* Açılır detaylar: tarayıcı üçgeni yerine sade bir işaret */
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }

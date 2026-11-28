@@ -24,7 +24,7 @@ export function OranFormu({ setId, kuponId, secimler }: { setId: string; kuponId
         <tbody>
           {secimler.map((x, i) => (
             <tr key={x.olay_id}>
-              <td className={s.koyu}>{x.mac}</td>
+              <td className={o.girisMac}>{x.mac}</td>
               <td>{x.secim_adi}</td>
               <td className={s.sag}>{x.referans}</td>
               <td>
@@ -41,9 +41,7 @@ export function OranFormu({ setId, kuponId, secimler }: { setId: string; kuponId
       </table>
       <div className={o.dugmeSatiri}>
         <button className={s.dugme} type="submit" disabled={bekliyor}>{bekliyor ? "Hesaplanıyor…" : "Hesapla"}</button>
-        <span className={s.meta}>
-          Ondalık virgül ya da nokta. Sitenin o pazardaki tüm oranlarını da yazabilirsin (1X2: 1,85/3,40/4,10 · A/Ü: üst/alt); o zaman sitenin marjı da hesaplanır.
-        </span>
+        <span className={s.meta}>Örnek: 1,85 · Sitenin marjını da görmek için tüm oranları yaz: 1,85/3,40/4,10</span>
       </div>
       {durum.durum === "tamam" && <p className={s.durum}>{durum.mesaj}</p>}
       {durum.durum === "hata" && <p className={s.durumHata}>{durum.mesaj}</p>}

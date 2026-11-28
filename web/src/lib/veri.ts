@@ -81,6 +81,8 @@ export type Secim = {
   pazar: "1x2" | "au";
   secim: string;
   secim_adi: string;
+  /** "MS 1 · Fenerbahçe" gibi okunur ad (eski JSON'larda yok) */
+  secim_gosterim?: string;
   olasilik: number;
   oran: number;
   bahisci: string;
@@ -91,6 +93,8 @@ export type Secim = {
   oran_cekim_zamani_utc: string;
   model_ikincil: ModelIkincilSecim;
   uyarilar: string[];
+  /** Satırda gösterilecek kısa etiketler ("Az veri" gibi) */
+  uyari_etiketleri?: string[];
 };
 
 export type Kupon = {
@@ -108,6 +112,7 @@ export type Kupon = {
   en_iyi_oranlarla_beklenen_getiri?: number;
   risk_seviyesi?: string;
   uyarilar: string[];
+  uyari_etiketleri?: string[];
 };
 
 export type KuponUstBilgi = {
@@ -171,6 +176,7 @@ export type MacDetay = {
   form: { ev: FormSatiri[]; dep: FormSatiri[] } | null;
   ikili: IkiliSatir[] | null;
   uyarilar: string[];
+  uyari_etiketleri?: string[];
 };
 
 export type MacUstBilgi = {

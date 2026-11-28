@@ -10,37 +10,46 @@ export function Eksik({ okuma, komut }: { okuma: Exclude<Okuma<unknown, unknown>
         <code>{okuma.yol}</code>
         {okuma.durum === "hata" && <> — {okuma.mesaj}</>}
       </p>
-      <p className={s.kucuk}>
+      <p className={s.meta}>
         Üretmek için: <code>{komut}</code>
       </p>
     </div>
   );
 }
 
+/** Tam uyarı metinleri (detay bölümlerinde). */
 export function Uyarilar({ liste }: { liste: string[] }) {
   if (!liste.length) return null;
   return (
     <ul className={s.uyarilar}>
-      {liste.map((u) => (
-        <li key={u}>{u}</li>
-      ))}
+      {liste.map((u) => <li key={u}>{u}</li>)}
     </ul>
   );
 }
 
-export type Cubuk = { etiket: string; olasilik: number; oran?: number; ek?: string };
+/** Satırda gösterilen kısa uyarı etiketleri ("Az veri" gibi); metinler Python'dan gelir. */
+export function UyariEtiketleri({ etiketler }: { etiketler?: string[] }) {
+  if (!etiketler?.length) return null;
+  return (
+    <span className={s.etiketler}>
+      {etiketler.map((e) => <span key={e} className={s.uyariEtiketi}>{e}</span>)}
+    </span>
+  );
+}
+
+export type Cubuk = { etiket: string; olasilik: number; oran?: number };
 
 export function OlasilikCubuklari({ cubuklar }: { cubuklar: Cubuk[] }) {
   return (
-    <div className={s.cubuklar} role="table">
+    <div className={s.cubuklar}>
       {cubuklar.map((c) => (
-        <div key={c.etiket} role="row" style={{ display: "contents" }}>
-          <span className={s.cubukEtiket} role="cell">{c.etiket}</span>
-          <span className={s.cubukIz} role="cell" title={`${c.etiket}: ${yuzde(c.olasilik)}`}>
-            <span className={s.cubukDolu} style={{ display: "block", width: genislik(c.olasilik) }} />
+        <div key={c.etiket} style={{ display: "contents" }}>
+          <span className={s.cubukEtiket}>{c.etiket}</span>
+          <span className={s.cubukIz} title={`${c.etiket}: ${yuzde(c.olasilik)}`}>
+            <span className={s.cubukDolu} style={{ width: genislik(c.olasilik) }} />
           </span>
-          <span className={s.cubukDeger} role="cell">{yuzde(c.olasilik)}</span>
-          <span className={s.cubukOran} role="cell">{c.oran !== undefined ? `oran ${oran(c.oran)}` : c.ek ?? ""}</span>
+          <span className={s.cubukDeger}>{yuzde(c.olasilik)}</span>
+          <span className={s.cubukOran}>{c.oran !== undefined ? oran(c.oran) : ""}</span>
         </div>
       ))}
     </div>

@@ -265,7 +265,7 @@ def test_az_mac_ve_bant_disi_uyarisi(ornek_maclar):
     r = motor.oner(ornek_maclar[:2], 1, 3, *ARALIK, simdi=SIMDI)
     assert any("2 maç bulunabildi" in u for u in r["kuponlar"][0]["uyarilar"])
     r = motor.oner(ornek_maclar[6:], 1, 2, *ARALIK, simdi=SIMDI)  # düşük risk bandında maç yok
-    assert any("bant dışından" in u for u in r["kuponlar"][0]["uyarilar"])
+    assert any("profil bandı dışından" in u for u in r["kuponlar"][0]["uyarilar"])
 
 
 def test_gecmis_ve_aralik_disi_maclar_alinmaz(ornek_maclar):
@@ -278,7 +278,8 @@ def test_gecmis_ve_aralik_disi_maclar_alinmaz(ornek_maclar):
 class SahteBaglam:
     def tahmin(self, ev, dep, tarih):
         return {"dixon_coles": {"1": 0.30, "X": 0.30, "2": 0.40, "ust_2_5": 0.5, "alt_2_5": 0.5},
-                "elo": {"1": 0.35, "X": 0.30, "2": 0.35}, "uyarilar": ["a: son 4 yılda yalnızca 8 maç; parametre belirsizliği yüksek"]}
+                "elo": {"1": 0.35, "X": 0.30, "2": 0.35},
+                "uyarilar": ["A: son 4 yılda yalnızca 8 lig maçı, model için az veri"]}
 
 
 def test_model_ikincil_ve_deger_etiketi_yok(ornek_maclar):
@@ -289,9 +290,10 @@ def test_model_ikincil_ve_deger_etiketi_yok(ornek_maclar):
     sampiyon = next(s for s in r["kuponlar"][0]["secimler"] if s["lig"] == "sampiyonlar_ligi")
     assert sl["olasilik"] == 0.62  # ana olasılık piyasa
     assert sl["model_ikincil"]["dixon_coles"] == 0.30
-    assert any("ayrışıyor" in u and "belirsizlik" in u for u in sl["uyarilar"])
-    assert any("8 maç" in u for u in sl["uyarilar"])
-    assert sampiyon["model_ikincil"] is None and any("Pinnacle yok" in u for u in sampiyon["uyarilar"])
+    assert any("puan farklı" in u and "belirsizlik" in u for u in sl["uyarilar"])
+    assert "Model farklı" in sl["uyari_etiketleri"] and sl["secim_gosterim"].startswith("MS ")
+    assert any("8 lig maçı" in u for u in sl["uyarilar"]) and "Az veri" in sl["uyari_etiketleri"]
+    assert sampiyon["model_ikincil"] is None and any("Pinnacle oranı yok" in u for u in sampiyon["uyarilar"])
     assert any("Şampiyonlar Ligi" in n for n in r["notlar"])
 
     metin = json.dumps(r, ensure_ascii=False).casefold()
@@ -386,3 +388,47 @@ def test_gercek_json_modu_sqlite_ile_ayni_kuponlari_uretir(tmp_path):
     a = motor.oner(ms, 3, 3, bas, bit, ModelBaglami(dt2.date.today(), df=df))
     b = motor.oner(jm, 3, 3, bas, bit, jb)
     assert a["kuponlar"] == b["kuponlar"] and a["aday_mac_sayisi"] == b["aday_mac_sayisi"]
+
+
+# ------------------------------------------------------------------ uyarı etiketleri (arayüz okunabilirliği)
+
+def test_secim_gosterimi():
+    assert motor.secim_gosterim("1", "Fenerbahçe", "Konyaspor") == "MS 1 · Fenerbahçe"
+    assert motor.secim_gosterim("X", "A", "B") == "MS X · Beraberlik"
+    assert motor.secim_gosterim("2", "A", "Galatasaray") == "MS 2 · Galatasaray"
+    assert motor.secim_gosterim("UST", "A", "B") == "2,5 Üst"
+
+
+def test_etiket_kural_sirasi():
+    assert motor.uyari_etiketi("Tüm maçlar aynı ligde (Şampiyonlar Ligi)") == "Aynı lig"
+    assert motor.uyari_etiketi("Şampiyonlar Ligi: model ve geçmiş maç verisi yok") == "Model yok"
+    assert motor.uyari_etiketi("1X2 için Pinnacle oranı yok; referans Piyasa ortalaması, marj %8,0") == "1X2 ref: ortalama"
+    assert motor.uyari_etiketi("1X2 için Pinnacle oranı yok; referans Bet365, marj %8,0") == "1X2 ref: Bet365"
+    assert motor.uyari_etiketi("2,5 alt/üst için Pinnacle oranı yok; referans Ortalama (2 bahisçi), marj %7,4") == "A/Ü ref: ortalama"
+    assert motor.uyari_etiketi("2,5 alt/üst: yalnızca 2 bahisçi var") == "A/Ü: az bahisçi"
+
+
+def test_her_uyari_bir_etikete_duser(ornek_maclar):
+    ms = [yapay_mac(1, "Fenerbahce", "Konyaspor", 0.62, 0.20, ev_id="fenerbahce", dep_id="konyaspor"),
+          yapay_mac(2, "Bayern", "Inter", 0.61, 0.21, lig="sampiyonlar_ligi", referans="ort"),
+          yapay_mac(3, "A", "B", 0.70, 0.15, gun=1)]
+    ms[1]["pazarlar"]["1x2"]["bahisci_sayisi"] = 2
+    r = motor.oner(ms, 2, 3, *ARALIK, baglam=SahteBaglam(), simdi=SIMDI)
+    metinler = [u for k in r["kuponlar"] for u in k["uyarilar"]] + \
+               [u for k in r["kuponlar"] for s in k["secimler"] for u in s["uyarilar"]]
+    assert metinler
+    sahipsiz = [u for u in metinler if motor.uyari_etiketi(u) == "Uyarı"]
+    assert sahipsiz == [], sahipsiz
+    for k in r["kuponlar"]:
+        assert k["uyari_etiketleri"] == motor.etiketler(k["uyarilar"])
+
+
+@gercek_db
+def test_gercek_uyarilarda_ham_kimlik_yok():
+    import re
+    from kupon import arayuz
+    detaylar, _ = arayuz.mac_detaylari()
+    metinler = [u for d in detaylar for u in d["uyarilar"]]
+    kimlik = re.compile(r"\b[a-z]+_[a-z0-9_]+\b")
+    assert not [u for u in metinler if kimlik.search(u)]
+    assert not [u for u in metinler if motor.uyari_etiketi(u) == "Uyarı"]

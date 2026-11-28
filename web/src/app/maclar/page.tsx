@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { gunUzun, oran, saat, tamTarih, yuzde } from "@/lib/bicim";
 import { oku, type MacDetay, type MacUstBilgi } from "@/lib/veri";
-import { Eksik } from "../bilesenler";
+import { Eksik, UyariEtiketleri } from "../bilesenler";
 import s from "../ortak.module.css";
 import m from "./maclar.module.css";
 
@@ -18,6 +18,16 @@ function filtreBaglantisi(f: Filtre, degisim: Filtre): string {
   return q ? `/maclar?${q}` : "/maclar";
 }
 
+function Hucre({ olasilik, oranDegeri }: { olasilik?: number; oranDegeri?: number }) {
+  if (olasilik === undefined) return <td className={s.sag}><span className={s.soluk}>—</span></td>;
+  return (
+    <td className={s.sag}>
+      <span className={m.olasilik}>{yuzde(olasilik)}</span>
+      <span className={m.oran}>{oran(oranDegeri)}</span>
+    </td>
+  );
+}
+
 async function Liste({ arama }: { arama: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
   const a = await arama;
@@ -26,7 +36,7 @@ async function Liste({ arama }: { arama: Promise<Record<string, string | string[
     gun: typeof a.gun === "string" ? a.gun : undefined,
   };
   const r = await oku<MacDetay, MacUstBilgi>("mac_detaylari");
-  if (r.durum !== "tamam") return <Eksik okuma={r} komut="py/.venv/bin/python -m kupon.guncel cek" />;
+  if (r.durum !== "tamam") return <Eksik okuma={r} komut="./kupon.sh" />;
   const u = r.zarf.ust_bilgi!;
   const maclar = r.zarf.veri.filter((x) => (!f.lig || x.lig === f.lig) && (!f.gun || x.gun === f.gun));
   const gunler = u.gunler.filter((g) => maclar.some((x) => x.gun === g));
@@ -50,62 +60,48 @@ async function Liste({ arama }: { arama: Promise<Record<string, string | string[
             </Link>
           ))}
         </div>
-        <span className={s.meta}>
-          {maclar.length} maç · oranların çekildiği an {u.son_cekim_utc ? tamTarih(u.son_cekim_utc) : "—"}
-        </span>
       </div>
+      <p className={s.meta}>
+        {maclar.length} maç · oranlar {u.son_cekim_utc ? tamTarih(u.son_cekim_utc) : "—"} itibarıyla · yüzde: piyasanın marjsız olasılığı, altındaki sayı: oran
+      </p>
 
-      {maclar.length === 0 && <p className={s.soluk}>Bu filtreyle maç yok.</p>}
+      {maclar.length === 0 && <p className={s.aciklama}>Bu filtreyle maç yok.</p>}
 
       {gunler.map((g) => (
         <section key={g} className={m.gun}>
           <h2 className={s.baslik}>{gunUzun(`${g}T12:00:00+03:00`)}</h2>
           <table className={`${s.tablo} ${m.sabit}`}>
             <colgroup>
-              <col style={{ width: 56 }} /><col style={{ width: 44 }} /><col />
-              <col style={{ width: 96 }} /><col style={{ width: 96 }} /><col style={{ width: 96 }} />
-              <col style={{ width: 96 }} /><col style={{ width: 96 }} />
-              <col style={{ width: 150 }} /><col style={{ width: 64 }} /><col style={{ width: 68 }} />
+              <col style={{ width: 70 }} /><col />
+              <col style={{ width: 92 }} /><col style={{ width: 92 }} /><col style={{ width: 92 }} />
+              <col style={{ width: 92 }} /><col style={{ width: 92 }} />
             </colgroup>
             <thead>
               <tr>
-                <th>Saat</th>
-                <th>Lig</th>
-                <th>Maç</th>
-                <th className={s.sag}>1</th>
-                <th className={s.sag}>X</th>
-                <th className={s.sag}>2</th>
-                <th className={s.sag}>2,5 Ü</th>
-                <th className={s.sag}>2,5 A</th>
-                <th>Referans</th>
-                <th className={s.sag}>Marj</th>
-                <th className={s.sag}>Uyarı</th>
+                <th>Saat</th><th>Maç</th>
+                <th className={s.sag}>1</th><th className={s.sag}>X</th><th className={s.sag}>2</th>
+                <th className={s.sag}>2,5 Üst</th><th className={s.sag}>2,5 Alt</th>
               </tr>
             </thead>
             <tbody>
               {maclar.filter((x) => x.gun === g).map((x) => {
-                const p = x.pazarlar["1x2"];
-                const au = x.pazarlar.au;
+                const p = x.pazarlar["1x2"]?.secenekler;
+                const au = x.pazarlar.au?.secenekler;
                 return (
                   <tr key={x.olay_id}>
-                    <td className={s.soluk}>{saat(x.baslangic_tr)}</td>
-                    <td><span className={s.etiket}>{x.lig_kisa}</span></td>
+                    <td className={m.saat}>{saat(x.baslangic_tr)}</td>
                     <td>
-                      <Link href={`/mac/${encodeURIComponent(x.olay_id)}`} className={s.koyu}>{x.ev} – {x.dep}</Link>
+                      <Link href={`/mac/${encodeURIComponent(x.olay_id)}`} className={m.mac}>{x.ev} – {x.dep}</Link>
+                      <span className={m.macAlt}>
+                        <span className={s.lig}>{x.lig_kisa}</span>
+                        <UyariEtiketleri etiketler={x.uyari_etiketleri} />
+                      </span>
                     </td>
-                    {(["1", "X", "2"] as const).map((k) => (
-                      <td key={k} className={s.sag}>
-                        {p ? <>{yuzde(p.secenekler[k].olasilik)} <span className={m.oran}>{oran(p.secenekler[k].oran)}</span></> : "—"}
-                      </td>
-                    ))}
-                    {(["UST", "ALT"] as const).map((k) => (
-                      <td key={k} className={s.sag}>
-                        {au ? <>{yuzde(au.secenekler[k].olasilik)} <span className={m.oran}>{oran(au.secenekler[k].oran)}</span></> : "—"}
-                      </td>
-                    ))}
-                    <td className={s.kucuk}>{p?.referans_adi ?? "—"}</td>
-                    <td className={s.sag}>{p ? yuzde(p.marj) : "—"}</td>
-                    <td className={s.sag}>{x.uyarilar.length ? <span className={m.uyariSayisi}>{x.uyarilar.length}</span> : ""}</td>
+                    <Hucre olasilik={p?.["1"].olasilik} oranDegeri={p?.["1"].oran} />
+                    <Hucre olasilik={p?.X.olasilik} oranDegeri={p?.X.oran} />
+                    <Hucre olasilik={p?.["2"].olasilik} oranDegeri={p?.["2"].oran} />
+                    <Hucre olasilik={au?.UST.olasilik} oranDegeri={au?.UST.oran} />
+                    <Hucre olasilik={au?.ALT.olasilik} oranDegeri={au?.ALT.oran} />
                   </tr>
                 );
               })}
@@ -113,9 +109,6 @@ async function Liste({ arama }: { arama: Promise<Record<string, string | string[
           </table>
         </section>
       ))}
-      <p className={s.meta}>
-        Yüzdeler piyasanın marjsız (Shin) olasılığı; yanındaki sayı referans bahisçinin oranı. Referans sırası: Pinnacle → Bet365 → bahisçi ortalaması.
-      </p>
     </>
   );
 }
@@ -123,7 +116,7 @@ async function Liste({ arama }: { arama: Promise<Record<string, string | string[
 export default function Sayfa({ searchParams }: PageProps<"/maclar">) {
   return (
     <>
-      <h1 className={s.baslik}>Maçlar</h1>
+      <h1 className={s.sayfaBasligi}>Maçlar</h1>
       <Suspense fallback={<p className={s.meta}>Yükleniyor…</p>}>
         <Liste arama={searchParams} />
       </Suspense>

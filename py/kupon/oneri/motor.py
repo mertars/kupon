@@ -39,7 +39,47 @@ SECIM_ADI = {"1": "1 (ev sahibi)", "X": "X (beraberlik)", "2": "2 (deplasman)", 
 LIG_ADI = {"super_lig": "Süper Lig", "sampiyonlar_ligi": "Şampiyonlar Ligi"}
 LIG_KISA = {"super_lig": "SL", "sampiyonlar_ligi": "ŞL"}
 
-PAZAR_ONEKI = {"1x2": "1X2: ", "au": "2,5 A/Ü: "}
+PAZAR_ADI = {"1x2": "1X2", "au": "2,5 alt/üst"}
+
+# Uyarı metni → satırda gösterilecek kısa etiket (sırayla ilk eşleşen). Metinler bu modülde,
+# model/tahmin.py ve arayuz.py'de üretilir; testler her metnin bir etikete düştüğünü denetler.
+ETIKET_KURALLARI = (
+    # Pazara özgü: 1X2 olasılığı Pinnacle'dan gelirken yalnızca alt/üst ortalamadan gelebilir.
+    ("1X2 için Pinnacle oranı yok; referans Bet365", "1X2 ref: Bet365"),
+    ("1X2 için Pinnacle oranı yok", "1X2 ref: ortalama"),  # Pinnacle ve Bet365 yoksa referans ortalamadır
+    ("2,5 alt/üst için Pinnacle oranı yok; referans Bet365", "A/Ü ref: Bet365"),
+    ("2,5 alt/üst için Pinnacle oranı yok", "A/Ü ref: ortalama"),
+    ("1X2: yalnızca", "1X2: az bahisçi"),
+    ("2,5 alt/üst: yalnızca", "A/Ü: az bahisçi"),
+    ("Süper Lig maçı yok", "Az veri"),
+    ("lig maçı, model için az veri", "Az veri"),
+    ("ligde değildi", "Yeni takım"),
+    ("gün eski", "Eski veri"),
+    ("saat önce çekildi", "Eski oran"),
+    ("yedek kaynaktan", "Yedek kaynak"),
+    ("puan farklı", "Model farklı"),
+    ("eşleşmedi", "Ad eşleşmedi"),
+    ("aynı gün", "Aynı gün"),
+    ("aynı ligde", "Aynı lig"),  # "Şampiyonlar Ligi" kuralından önce gelmeli
+    ("Model bilgisi", "Model yok"),
+    ("Şampiyonlar Ligi", "Model yok"),
+    ("Bağımlı maç", "Bağımlı maç"),
+    ("başka bir kuponda", "Maç tekrarı"),
+    ("profil bandı dışından", "Bant dışı"),
+    ("bulunabildi", "Eksik maç"),
+    ("Uygun maç yok", "Maç yok"),
+)
+
+
+def uyari_etiketi(metin: str) -> str:
+    for parca, etiket in ETIKET_KURALLARI:
+        if parca in metin:
+            return etiket
+    return "Uyarı"
+
+
+def etiketler(uyarilar: list[str]) -> list[str]:
+    return list(dict.fromkeys(uyari_etiketi(u) for u in uyarilar))
 
 ORAN_YAS_SAAT = 12
 AZ_BAHISCI = 5
@@ -58,6 +98,12 @@ GENEL_NOTLAR = [
 def takim_anahtari(mac: dict, taraf: str) -> str:
     """Takım karşılaştırma anahtarı: kimlik varsa kimlik, yoksa sadeleştirilmiş ad."""
     return mac[f"{taraf}_id"] or _kok(mac[f"{taraf}_ad"])
+
+
+def secim_gosterim(secim: str, ev: str, dep: str) -> str:
+    """Ekranda okunacak seçim adı (ör. "MS 1 · Fenerbahçe")."""
+    return {"1": f"MS 1 · {ev}", "X": "MS X · Beraberlik", "2": f"MS 2 · {dep}",
+            "UST": "2,5 Üst", "ALT": "2,5 Alt"}[secim]
 
 
 def risk_seviyesi(p: float) -> str:
@@ -95,12 +141,14 @@ class Secenek:
             "deplasman": m.get("dep_gosterim", m["dep_ad"]), "ev_kaynak_ad": m["ev_ad"], "dep_kaynak_ad": m["dep_ad"],
             "ev_id": m["ev_id"], "dep_id": m["dep_id"],
             "pazar": self.pazar, "secim": self.secim, "secim_adi": SECIM_ADI[self.secim],
+            "secim_gosterim": secim_gosterim(self.secim, m.get("ev_gosterim", m["ev_ad"]), m.get("dep_gosterim", m["dep_ad"])),
             "olasilik": round(self.olasilik, 4),
             "oran": self.oran, "bahisci": self.referans_adi, "bahisci_marji": round(self.marj, 4),
             "en_iyi_oran": self.en_iyi_oran, "en_iyi_bahisci": self.en_iyi_bahisci,
             "oran_kaynagi": m["kaynak"], "oran_cekim_zamani_utc": m["cekim_zamani_utc"],
             "model_ikincil": self.model,
             "uyarilar": self.uyarilar,
+            "uyari_etiketleri": etiketler(self.uyarilar),
         }
 
 
@@ -111,7 +159,7 @@ def _model_bilgisi(mac: dict, pazar: str, secim: str, baglam) -> tuple[dict | No
         return None, ["Model bilgisi hesaplanmadı"]
     if not (mac["ev_id"] and mac["dep_id"]):
         eksik = [a for a, i in ((mac["ev_ad"], mac["ev_id"]), (mac["dep_ad"], mac["dep_id"])) if not i]
-        return None, [f"Takım adı eşleşmedi ({', '.join(eksik)}): model bilgisi yok"]
+        return None, [f"Takım adı eşleşmedi ({', '.join(eksik)}); model bilgisi yok"]
     t = baglam.tahmin(mac["ev_id"], mac["dep_id"], pd.Timestamp(mac["baslangic_utc"]).tz_convert(ISTANBUL).date())
     if t is None:
         return None, ["Model bilgisi yok"]
@@ -133,21 +181,21 @@ def secenekleri_olustur(maclar: list[dict], baglam=None, simdi: dt.datetime | No
                 u = []
                 if v["referans"] != "pinnacle":
                     marj = f"{100 * v['marj']:.1f}".replace(".", ",")
-                    u.append(f"{PAZAR_ONEKI[pazar]}referans bahisçi {v['referans_adi']} (Pinnacle yok); marj %{marj}")
+                    u.append(f"{PAZAR_ADI[pazar]} için Pinnacle oranı yok; referans {v['referans_adi']}, marj %{marj}")
                 if v["bahisci_sayisi"] < AZ_BAHISCI:
-                    u.append(f"{PAZAR_ONEKI[pazar]}yalnızca {v['bahisci_sayisi']} bahisçi")
+                    u.append(f"{PAZAR_ADI[pazar]}: yalnızca {v['bahisci_sayisi']} bahisçi var")
                 if yas > ORAN_YAS_SAAT:
                     u.append(f"Oranlar {yas:.0f} saat önce çekildi")
                 if m["kaynak"] == "fd_fixtures":
-                    u.append("Yedek kaynak (football-data.co.uk); başlama saati UK saati varsayımıyla çevrildi")
+                    u.append("Oranlar yedek kaynaktan (football-data.co.uk)")
                 anahtar = (m["olay_id"], pazar, secim)
                 if anahtar not in model_onbellek:
                     model_onbellek[anahtar] = _model_bilgisi(m, pazar, secim, baglam)
                 model, mu = model_onbellek[anahtar]
                 u += mu
                 if model and abs(model["dixon_coles"] - s["olasilik"]) >= MODEL_AYRISMA:
-                    u.append(f"Model ile piyasa {100 * abs(model['dixon_coles'] - s['olasilik']):.0f} puan ayrışıyor: "
-                             "belirsizlik işareti (model piyasayı geçmedi)")
+                    u.append(f"Model ile piyasa {100 * abs(model['dixon_coles'] - s['olasilik']):.0f} puan farklı: "
+                             "belirsizlik işareti")
                 sonuc.append(Secenek(m, pazar, secim, s["olasilik"], s["oran"], v["marj"], s["en_iyi_oran"],
                                      s["en_iyi_bahisci"], v["referans_adi"], model, u))
     return sonuc
@@ -179,8 +227,8 @@ def _kupon_sec(secenekler: list[Secenek], profil_anahtar: str, n: int, kullanila
             break
     disarida = sum(1 for s in secilen if _uzaklik(s.olasilik, profil) > 0)
     if disarida:
-        uyarilar.append(f"Profil bandında (%{100 * profil['p_min']:.0f}–%{100 * profil['p_max']:.0f}) yeterli seçim "
-                        f"yok: {disarida} seçim bant dışından")
+        uyarilar.append(f"{disarida} seçim profil bandı dışından (%{100 * profil['p_min']:.0f}–"
+                        f"%{100 * profil['p_max']:.0f} bandında yeterli maç yok)")
     tekrar = [s for s in secilen if s.mac["olay_id"] in kullanilan_mac]
     if tekrar:
         uyarilar.append(f"{len(tekrar)} maç başka bir kuponda da var: kuponlar birbirinden bağımsız değil")
@@ -213,14 +261,15 @@ def kupon_uyarilari(secilenler: list[Secenek]) -> list[str]:
     if len(secilenler) > 1 and len(ligler) == 1:
         u.append(f"Tüm maçlar aynı ligde ({LIG_ADI.get(next(iter(ligler)))})")
     sayac: dict[str, int] = {}
+    ad: dict[str, str] = {}
     for s in secilenler:
-        for t in (takim_anahtari(s.mac, "ev"), takim_anahtari(s.mac, "dep")):
+        for taraf in ("ev", "dep"):
+            t = takim_anahtari(s.mac, taraf)
             sayac[t] = sayac.get(t, 0) + 1
-    bagimli = [t for t, n in sayac.items() if n > 1]
+            ad[t] = s.mac.get(f"{taraf}_gosterim", s.mac[f"{taraf}_ad"])
+    bagimli = [ad[t] for t, n in sayac.items() if n > 1]
     if bagimli:
-        u.append(f"Bağımlı maçlar: {', '.join(bagimli)} birden fazla maçta (yorgunluk/rotasyon etkisi)")
-    if any(s.uyarilar for s in secilenler):
-        u.append("Bazı seçimlerde veri uyarısı var (seçim satırlarına bakın)")
+        u.append(f"Bağımlı maç: {', '.join(bagimli)} birden fazla maçta (yorgunluk, rotasyon)")
     return u
 
 
@@ -250,7 +299,8 @@ def oner(maclar: list[dict], kupon_sayisi: int, mac_sayisi: int, bas: dt.date, b
             "profil_bandi": [PROFILLER[profil]["p_min"], PROFILLER[profil]["p_max"]],
             "secimler": [s.sozluk() for s in sec],
             **(kupon_ozeti(sec) if sec else {}),
-            "uyarilar": pu + (kupon_uyarilari(sec) if sec else ["Uygun maç yok"]),
+            "uyarilar": (ku := pu + (kupon_uyarilari(sec) if sec else ["Uygun maç yok"])),
+            "uyari_etiketleri": etiketler(ku),
         })
     return {
         "istek": {"kupon_sayisi": kupon_sayisi, "mac_sayisi": mac_sayisi,

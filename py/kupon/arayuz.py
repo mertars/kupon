@@ -69,7 +69,7 @@ def mac_detaylari(db_yolu: Path = DB_YOLU, model: bool = True) -> tuple[list[dic
     uyari: dict[str, list[str]] = {}
     for s in secenekler:
         u = uyari.setdefault(s.mac["olay_id"], [])
-        u.extend(x for x in s.uyarilar if x not in u and "ayrışıyor" not in x)
+        u.extend(x for x in s.uyarilar if x not in u and "puan farklı" not in x)
 
     detaylar = []
     for m in ms:
@@ -105,12 +105,13 @@ def mac_detaylari(db_yolu: Path = DB_YOLU, model: bool = True) -> tuple[list[dic
                 for k in ("1", "X", "2"):
                     if k in p and abs(dc[k] - p[k]["olasilik"]) >= motor.MODEL_AYRISMA:
                         d["uyarilar"].append(
-                            f"Model ile piyasa {k} sonucunda {100 * abs(dc[k] - p[k]['olasilik']):.0f} puan ayrışıyor: "
-                            "belirsizlik işareti (model piyasayı geçmedi)")
+                            f"Model ile piyasa {k} için {100 * abs(dc[k] - p[k]['olasilik']):.0f} puan farklı: "
+                            "belirsizlik işareti")
         elif m["lig"] == "super_lig":
-            d["uyarilar"].append("Takım adı eşleşmedi: form ve ikili geçmiş yok")
+            d["uyarilar"].append("Takım adı eşleşmedi; form ve geçmiş maçlar yok")
         elif not any("Şampiyonlar Ligi" in u for u in d["uyarilar"]):
-            d["uyarilar"].append("Şampiyonlar Ligi: model ve geçmiş veri yok")
+            d["uyarilar"].append("Şampiyonlar Ligi: model ve geçmiş maç verisi yok")
+        d["uyari_etiketleri"] = motor.etiketler(d["uyarilar"])
         detaylar.append(d)
     return detaylar, notlar
 

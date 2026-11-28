@@ -74,6 +74,9 @@ class ModelBaglami:
         lv = gecmis.join(puanlar)
         lv = lv[(lv["hukmen"] == 0) & (lv["sezon_yili"] >= int(self.sezon[:4]) - LOJIT_SEZON)]
         self.lojit = SiraliLojit().egit((lv["elo_ev"] - lv["elo_dep"]).to_numpy(), lv["ms_sonuc"].to_numpy())
+        sirali = self.df.sort_values("tarih")
+        self.adlar = dict(zip(sirali["ev_id"], sirali["ev_takim"]))
+        self.adlar.update(zip(sirali["dep_id"], sirali["dep_takim"]))
 
     def takim_bul(self, ad: str) -> str:
         return takim_bul(ad, self.df)
@@ -91,17 +94,18 @@ class ModelBaglami:
         pe = self.lojit.olasilik(r_ev - r_dep)[0]
 
         uyarilar = []
+        ad = lambda tid: self.adlar.get(tid, tid)  # noqa: E731
         for tid, yedek, n in ((ev_id, t.ev_yedek, t.ev_mac), (dep_id, t.dep_yedek, t.dep_mac)):
             if yedek:
-                uyarilar.append(f"{tid}: son 4 yılda Süper Lig maçı yok; Dixon-Coles en zayıf 3 takımın ortalamasını kullandı")
+                uyarilar.append(f"{ad(tid)}: son 4 yılda Süper Lig maçı yok, model kaba tahmin yapıyor")
             elif n < 20:
-                uyarilar.append(f"{tid}: son 4 yılda yalnızca {n} maç; parametre belirsizliği yüksek")
+                uyarilar.append(f"{ad(tid)}: son 4 yılda yalnızca {n} lig maçı, model için az veri")
         for tid, bas in ((ev_id, ev_bas), (dep_id, dep_bas)):
             if bas:
-                uyarilar.append(f"{tid}: önceki sezonda ligde değil; Elo yükselen takım başlangıç puanını kullandı")
+                uyarilar.append(f"{ad(tid)}: geçen sezon ligde değildi, Elo başlangıç puanı kullanıldı")
         gun = (mac_tarihi - self.dc.son_egitim_tarihi).days
         if gun > 30:
-            uyarilar.append(f"Son eğitim maçı {self.dc.son_egitim_tarihi.date()}; veri {gun} gün eski")
+            uyarilar.append(f"Son lig maçı {self.dc.son_egitim_tarihi:%d.%m.%Y}; veri {gun} gün eski")
 
         return {
             "ev": ev_id, "dep": dep_id, "tarih": mac_tarihi.date().isoformat(), "sezon": sezon,

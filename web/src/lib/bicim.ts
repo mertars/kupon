@@ -8,6 +8,7 @@ const oranBicim = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, max
 const sayiBicim = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const saatBicim = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 const gunAyBicim = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", timeZone: "Europe/Istanbul" });
+const gunKisaBicim = new Intl.DateTimeFormat("tr-TR", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Istanbul" });
 const gunUzunBicim = new Intl.DateTimeFormat("tr-TR", {
   weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Istanbul",
 });
@@ -25,6 +26,8 @@ export const oran = (x?: number | null) => (yok(x) ? bos : oranBicim.format(x as
 export const sayi = (x?: number | null) => (yok(x) ? bos : sayiBicim.format(x as number));
 export const saat = (iso: string) => saatBicim.format(new Date(iso));
 export const gunAy = (iso: string) => gunAyBicim.format(new Date(iso));
+/** "Paz 30 Kas" */
+export const gunKisa = (iso: string) => gunKisaBicim.format(new Date(iso));
 export const gunUzun = (iso: string) => gunUzunBicim.format(new Date(iso));
 export const tamTarih = (iso: string) => tamTarihBicim.format(new Date(iso));
 /** "2026-11-22" gibi takvim günü (saat dilimi kaydırmadan) */
