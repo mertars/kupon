@@ -1,19 +1,20 @@
 # Kupon
 
 Süper Lig ve UEFA Şampiyonlar Ligi maçları için model tabanlı kupon önerisi.
-Her öneride model olasılığı, oran, ima edilen olasılık, değer, güven düzeyi,
-veri kalitesi ve riskler gösterilir. Sonuç hiçbir zaman garanti edilmez.
+Her öneride piyasanın marjsız olasılığı, oran, bahisçi marjı, beklenen getiri, risk ve
+veri uyarıları gösterilir; model yalnızca ikincil bilgidir. Kayıp her zaman mümkündür.
 
 Proje kuralları: [CLAUDE.md](CLAUDE.md) · Kaynaklar ve limitler: [docs/arastirma.md](docs/arastirma.md) ·
 Veri kalitesi: [docs/veri_raporu.md](docs/veri_raporu.md)
 
 ## Mac'te çalıştırma
 
-Gerekenler: Python 3.11+ ve Node.js 20+ (`brew install python@3.12 node`).
+Veri her sabah GitHub Actions'ta üretilir ("veri" dalı). Gerekenler: Python 3.11+, Node.js 20+, git (`brew install python@3.12 node`).
 
     git clone https://github.com/mertars/kupon && cd kupon
-    ./kupon.sh            # ilk sefer kurar ve The Odds API anahtarını sorar; sonra oranları günceller ve arayüzü açar
-    ./kupon.sh --hizli    # güncellemeden yalnızca arayüzü açar (Ctrl+C ile kapanır)
+    ./kupon.sh            # ilk sefer kurar; her seferinde "veri" dalından son veriyi indirip arayüzü açar
+    ./kupon.sh --hizli    # indirmeden yalnızca arayüzü açar (Ctrl+C ile kapanır)
+    ./kupon.sh --yerel    # veriyi bu bilgisayarda üretir (football-data.co.uk + .env'deki ODDS_API_KEY)
 
 ## Durum
 
@@ -21,7 +22,6 @@ Gerekenler: Python 3.11+ ve Node.js 20+ (`brew install python@3.12 node`).
 |---|---|
 | Süper Lig geçmiş veri (football-data.co.uk, 1994-95 → bugün) | hazır, testli |
 | SQLite → JSON köprüsü | hazır, testli |
-| Next.js iskeleti (köprü test sayfası) | derleniyor, tasarım yok |
 | Süper Lig modeli (Dixon-Coles + Elo) ve walk-forward test | hazır, testli — [model raporu](docs/model_raporu.md): piyasayı geçmiyor, değer simülasyonunda kâr yok |
 | Güncel oranlar (The Odds API + fixtures.csv yedeği), SL + ŞL | hazır, testli — [deneme raporu](docs/oran_denemesi.md) |
 | Kupon motoru (piyasa olasılığı, 3 profil) ve kendi oranlarınla hesap | hazır, testli (komut satırı + JSON) |

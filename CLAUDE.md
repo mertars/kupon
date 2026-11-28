@@ -80,6 +80,8 @@ web/       Next.js arayüzü; sadece data/export/*.json okur ve gösterir, hiçb
            Formlar (kupon oluştur, oranlarım) Python komutunu çalıştırır; sonuç yine JSON'dan okunur.
            Sunucu yalnızca 127.0.0.1'de dinler (giriş/hesap yok, kişisel kullanım).
 data/      ham/ (CSV), kupon.sqlite, export/ — hepsi .gitignore'da, komutla üretilir
+.github/workflows/guncelle.yml  her gün 07:17 TSİ + elle: veri → oranlar → kuponlar → "veri" dalı
+kupon.sh   Mac: "veri" dalından JSON indir + arayüzü aç (--hizli: indirmeden, --yerel: veriyi yerelde üret)
 docs/      arastirma.md, veri_raporu.md, model_raporu.md, img/ (üretilir, commit'lenir)
 ```
 
@@ -92,6 +94,13 @@ docs/      arastirma.md, veri_raporu.md, model_raporu.md, img/ (üretilir, commi
   zorunlu: her ücretli çağrıdan önce tahmini maliyet + bu ayki harcama kontrol
   edilir; aşılacaksa çağrı yapılmaz. Her çekim tarih damgası ve ham yanıtla
   `oran_cekimleri` / `oran_kayitlari` tablolarına yazılır (üzerine yazılmaz).
+- **Veri üretimi GitHub Actions'ta:** `ODDS_API_KEY` GitHub Secret'tır, yalnızca oran adımına
+  verilir ve hiçbir adım onu yazdırmaz. Sonuç "veri" dalına **tek commit** olarak (orphan +
+  force-push) yazılır: yalnızca `kuponlar.json`, `mac_detaylari.json`, `guncelleme.json`.
+  SQLite ve ham CSV commit edilmez; `main` geçmişi veriyle büyümez.
+- **Mac'te SQLite yoktur.** Formlar SQLite'sız çalışır: kupon oluşturma
+  `python -m kupon.oneri oner --kaynak json` (girdi `mac_detaylari.json`, model bilgisi orada
+  hazır); Oranlarım kupon setini `kuponlar.json`'dan okur. Hesap yine Python'dadır.
 - **Gizli anahtarlar** sadece kökteki `.env` dosyasında durur
   (`.env.example` şablondur). Kodda, logda ve JSON çıktılarında anahtar
   bulunmaz. Arayüze anahtar gönderilmez.

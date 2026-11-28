@@ -113,6 +113,8 @@ def _model_bilgisi(mac: dict, pazar: str, secim: str, baglam) -> tuple[dict | No
         eksik = [a for a, i in ((mac["ev_ad"], mac["ev_id"]), (mac["dep_ad"], mac["dep_id"])) if not i]
         return None, [f"Takım adı eşleşmedi ({', '.join(eksik)}): model bilgisi yok"]
     t = baglam.tahmin(mac["ev_id"], mac["dep_id"], pd.Timestamp(mac["baslangic_utc"]).tz_convert(ISTANBUL).date())
+    if t is None:
+        return None, ["Model bilgisi yok"]
     anahtar = {"1": "1", "X": "X", "2": "2", "UST": "ust_2_5", "ALT": "alt_2_5"}[secim]
     dc = t["dixon_coles"][anahtar]
     elo = t["elo"].get(anahtar) if pazar == "1x2" else None

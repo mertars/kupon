@@ -333,8 +333,56 @@ def test_kendi_oranlarinla_hesap(ornek_maclar):
 def test_oneri_kaydi_ve_okuma(tmp_path, ornek_maclar):
     r = motor.oner(ornek_maclar, 3, 3, *ARALIK, simdi=SIMDI)
     set_id = odepo.kaydet(r, tmp_path / "t.sqlite")
-    sid, kuponlar = odepo.set_oku(db_yolu=tmp_path / "t.sqlite")
+    sid, kuponlar = odepo.set_oku(db_yolu=tmp_path / "t.sqlite", json_yolu=tmp_path / "yok.json")
     assert sid == set_id and set(kuponlar) == {"K1", "K2", "K3"}
     assert kuponlar["K2"]["secimler"] == r["kuponlar"][1]["secimler"]
     with pytest.raises(LookupError):
-        odepo.set_oku("yok", tmp_path / "t.sqlite")
+        odepo.set_oku("yok", tmp_path / "t.sqlite", json_yolu=tmp_path / "yok.json")
+
+
+# ------------------------------------------------------------------ JSON kaynağı (Mac: SQLite yok)
+
+def test_set_oku_json_yedegi(tmp_path, ornek_maclar):
+    from kupon import kopru
+    r = motor.oner(ornek_maclar, 3, 3, *ARALIK, simdi=SIMDI)
+    js = kopru.zarf_yaz("kuponlar", r["kuponlar"], {"set_id": "20300101T000000Z"}, hedef=tmp_path)
+    yok_db = tmp_path / "yok.sqlite"
+    sid, kuponlar = odepo.set_oku(db_yolu=yok_db, json_yolu=js)
+    assert sid == "20300101T000000Z" and set(kuponlar) == {"K1", "K2", "K3"}
+    assert not yok_db.exists()  # okuma SQLite dosyası oluşturmaz
+    assert odepo.set_oku("20300101T000000Z", db_yolu=yok_db, json_yolu=js)[0] == sid
+    with pytest.raises(LookupError):
+        odepo.set_oku("19990101T000000Z", db_yolu=yok_db, json_yolu=js)
+    # SQLite'ta daha eski bir set olsa bile set verilmezse arayüzde görünen (JSON) set seçilir
+    db = tmp_path / "t.sqlite"
+    eski = odepo.kaydet(r, db)
+    assert odepo.set_oku(db_yolu=db, json_yolu=js)[0] == sid
+    assert odepo.set_oku(eski, db_yolu=db, json_yolu=js)[0] == eski
+
+
+gercek_db = pytest.mark.skipif(
+    not __import__("kupon.ayarlar", fromlist=["DB_YOLU"]).DB_YOLU.exists(), reason="data/kupon.sqlite yok")
+
+
+@gercek_db
+def test_gercek_json_modu_sqlite_ile_ayni_kuponlari_uretir(tmp_path):
+    import datetime as dt2
+    from kupon import arayuz, kopru
+    from kupon.guncel import depo as gdepo
+    from kupon.model.tahmin import ModelBaglami
+    from kupon.model.veri import maclari_yukle
+    from kupon.oneri.json_kaynak import json_maclari
+    con = gdepo.baglan()
+    if con.execute("SELECT COUNT(*) FROM oran_kayitlari").fetchone()[0] == 0:
+        pytest.skip("oran kaydı yok")
+    df = maclari_yukle()
+    ms = maclar(gdepo.son_oranlar(con), ApiTakimEslestirici.veritabanindan(df))
+    if not ms:
+        pytest.skip("yaklaşan maç yok")
+    detaylar, _ = arayuz.mac_detaylari()
+    yol = kopru.zarf_yaz("mac_detaylari", detaylar, {}, hedef=tmp_path)
+    jm, jb, _ = json_maclari(yol)
+    bas, bit = dt2.date.today(), dt2.date.today() + dt2.timedelta(days=30)
+    a = motor.oner(ms, 3, 3, bas, bit, ModelBaglami(dt2.date.today(), df=df))
+    b = motor.oner(jm, 3, 3, bas, bit, jb)
+    assert a["kuponlar"] == b["kuponlar"] and a["aday_mac_sayisi"] == b["aday_mac_sayisi"]

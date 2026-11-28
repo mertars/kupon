@@ -22,6 +22,7 @@ from kupon.guncel.piyasa_gorunumu import maclar
 from kupon.guncel.takim_eslestir import ApiTakimEslestirici
 from kupon.model.veri import maclari_yukle
 from kupon.oneri import depo, motor
+from kupon.oneri.json_kaynak import json_maclari
 from kupon.oneri.oranlarim import hesapla
 
 
@@ -40,17 +41,23 @@ def oner(a) -> int:
     bugun = dt.datetime.now(motor.ISTANBUL).date()
     bas = dt.date.fromisoformat(a.bas) if a.bas else bugun
     bit = dt.date.fromisoformat(a.bit) if a.bit else bas + dt.timedelta(days=3)
-    df = maclari_yukle()
-    ms = maclar(gdepo.son_oranlar(gdepo.baglan()), ApiTakimEslestirici.veritabanindan(df))
-    baglam = None
-    if not a.model_yok:
-        from kupon.model.tahmin import ModelBaglami
-        baglam = ModelBaglami(dt.date.today(), df=df)
+    if a.kaynak == "json":
+        # SQLite yok (Mac): girdi "veri" dalından gelen mac_detaylari.json; model bilgisi orada hazır.
+        ms, baglam, _ = json_maclari()
+        if a.model_yok:
+            baglam = None
+    else:
+        df = maclari_yukle()
+        ms = maclar(gdepo.son_oranlar(gdepo.baglan()), ApiTakimEslestirici.veritabanindan(df))
+        baglam = None
+        if not a.model_yok:
+            from kupon.model.tahmin import ModelBaglami
+            baglam = ModelBaglami(dt.date.today(), df=df)
     sonuc = motor.oner(ms, a.kupon, a.mac, bas, bit, baglam)
-    set_id = depo.kaydet(sonuc)
+    set_id = depo.kaydet(sonuc) if a.kaynak == "sqlite" else depo.yeni_set_id()
     yol = kopru.zarf_yaz("kuponlar", sonuc["kuponlar"],
                          {"set_id": set_id, "istek": sonuc["istek"], "aday_mac_sayisi": sonuc["aday_mac_sayisi"],
-                          "kurallar": sonuc["kurallar"], "notlar": sonuc["notlar"]})
+                          "kurallar": sonuc["kurallar"], "notlar": sonuc["notlar"], "kaynak": a.kaynak})
     print(f"{bas:%d.%m.%Y} – {bit:%d.%m.%Y}: {sonuc['aday_mac_sayisi']} aday maç · set {set_id}\n")
     for k in sonuc["kuponlar"]:
         print(f"{k['kupon_id']} · {k['profil_adi']}")
@@ -120,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--bas")
     o.add_argument("--bit")
     o.add_argument("--model-yok", action="store_true", help="ikincil model bilgisini hesaplama")
+    o.add_argument("--kaynak", choices=["sqlite", "json"], default="sqlite",
+                   help="sqlite: data/kupon.sqlite (Actions); json: data/export/mac_detaylari.json (SQLite gerekmez)")
     r = alt.add_parser("oranlarim")
     r.add_argument("kupon", nargs="?")
     r.add_argument("oranlar", nargs="*")

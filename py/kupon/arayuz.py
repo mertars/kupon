@@ -78,8 +78,9 @@ def mac_detaylari(db_yolu: Path = DB_YOLU, model: bool = True) -> tuple[list[dic
         d = {
             "olay_id": m["olay_id"], "lig": m["lig"], "lig_adi": motor.LIG_ADI.get(m["lig"], m["lig"]),
             "lig_kisa": motor.LIG_KISA.get(m["lig"], m["lig"]),
-            "baslangic_tr": bas.isoformat(), "gun": bas.date().isoformat(),
+            "baslangic_tr": bas.isoformat(), "gun": bas.date().isoformat(), "baslangic_utc": m["baslangic_utc"],
             "ev": m["ev_gosterim"], "dep": m["dep_gosterim"], "ev_id": m["ev_id"], "dep_id": m["dep_id"],
+            "ev_kaynak_ad": m["ev_ad"], "dep_kaynak_ad": m["dep_ad"],
             "oran_kaynagi": m["kaynak"], "oran_cekim_zamani_utc": m["cekim_zamani_utc"],
             "pazarlar": m["pazarlar"],
             "model_ikincil": None, "form": None, "ikili": None,
@@ -96,6 +97,7 @@ def mac_detaylari(db_yolu: Path = DB_YOLU, model: bool = True) -> tuple[list[dic
                                     "beklenen_gol_ev": dc["beklenen_gol_ev"], "beklenen_gol_dep": dc["beklenen_gol_dep"]},
                     "elo": {"1": elo["1"], "X": elo["X"], "2": elo["2"], "puan_ev": elo["puan_ev"], "puan_dep": elo["puan_dep"]},
                     "egitim": t["egitim"],
+                    "uyarilar": t["uyarilar"],
                     "not": "İkincil bilgi. Model geriye dönük testte piyasayı geçmedi; piyasadan farkı yalnızca belirsizliği gösterir.",
                 }
                 # model-piyasa ayrışması yalnızca belirsizlik uyarısı

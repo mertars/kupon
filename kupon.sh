@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Kupon — tek komutla kur, güncelle, arayüzü aç (macOS).
 #
-#   ./kupon.sh           ilk sefer: kurulum + veri; sonra: oranları güncelle, JSON üret, arayüzü aç
-#   ./kupon.sh --hizli   güncelleme yapmadan yalnızca arayüzü açar
+#   ./kupon.sh           GitHub'daki "veri" dalından son JSON'ları indirir (git) ve arayüzü açar
+#   ./kupon.sh --hizli   indirme yapmadan yalnızca arayüzü açar
+#   ./kupon.sh --yerel   veriyi bu bilgisayarda üretir (football-data.co.uk + The Odds API; .env anahtarı)
 #
+# Veri her gün GitHub Actions'ta üretilir (.github/workflows/guncelle.yml).
 # macOS'un varsayılan bash 3.2 sürümüyle uyumludur.
 set -euo pipefail
 
@@ -16,13 +18,15 @@ PORT="${KUPON_PORT:-3000}"
 VENV="$KOK/py/.venv"
 VPY="$VENV/bin/python"
 HIZLI=0
+YEREL=0
 VERI_YENI=0   # bu çalıştırmada geçmiş veri yeni indirildiyse 1 (aynı veri tekrar güncellenmez)
 
 case "${1:-}" in
   "") ;;
   --hizli) HIZLI=1 ;;
-  -h|--yardim|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-  *) echo "Bilinmeyen seçenek: $1 (kullanım: ./kupon.sh [--hizli])" >&2; exit 2 ;;
+  --yerel) YEREL=1 ;;
+  -h|--yardim|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "Bilinmeyen seçenek: $1 (kullanım: ./kupon.sh [--hizli | --yerel])" >&2; exit 2 ;;
 esac
 
 adim() { printf '\n==> %s\n' "$*"; }
@@ -68,6 +72,10 @@ gereksinimleri_denetle() {
   else
     bilgi "Node.js bulunamadı ($NODE_MIN veya üstü gerekli). Kurmak için: brew install node"
     bilgi "  (ya da https://nodejs.org)"
+    eksik=1
+  fi
+  if ! command -v git >/dev/null 2>&1; then
+    bilgi "git bulunamadı. Kurmak için: xcode-select --install"
     eksik=1
   fi
   [ "$eksik" -eq 0 ] || dur "Eksikleri kurup ./kupon.sh komutunu tekrar çalıştır."
@@ -188,6 +196,45 @@ guncelle() {
   calistir_ozetle 'aday maç|JSON:' "$VPY" -m kupon.oneri oner --kupon 3 --mac 3
 }
 
+# ---------------------------------------------------------------- "veri" dalı (varsayılan)
+VERI_DOSYALARI="kuponlar.json mac_detaylari.json guncelleme.json"
+
+veri_dalini_indir() {
+  adim "Son veri indiriliyor (GitHub, \"veri\" dalı)"
+  git rev-parse --git-dir >/dev/null 2>&1 || dur "Bu klasör bir git klonu değil (git clone ile indir)."
+  mkdir -p data/export
+  local hata f
+  if hata="$(git fetch -q origin "+refs/heads/veri:refs/remotes/origin/veri" 2>&1)"; then
+    for f in $VERI_DOSYALARI; do
+      if git show "origin/veri:$f" > "data/export/$f.tmp" 2>/dev/null; then
+        mv "data/export/$f.tmp" "data/export/$f"
+      else
+        rm -f "data/export/$f.tmp"
+        bilgi "Uyarı: veri dalında $f yok."
+      fi
+    done
+    "$VPY" - <<'PY' || true
+import json
+from kupon.ayarlar import EXPORT_DIZINI
+try:
+    g = json.loads((EXPORT_DIZINI / "guncelleme.json").read_text(encoding="utf-8"))
+    k = json.loads((EXPORT_DIZINI / "kuponlar.json").read_text(encoding="utf-8"))
+    u = g.get("ust_bilgi", {})
+    print(f"    Veri üretimi: {g['olusturulma']} UTC · bu ay {u.get('bu_ay_kullanilan_kredi')} / {u.get('aylik_sinir')} kredi · "
+          f"{k['ust_bilgi'].get('aday_mac_sayisi')} aday maç")
+except Exception as e:
+    print(f"    (durum okunamadı: {e})")
+PY
+  else
+    bilgi "İndirilemedi: $(printf '%s' "$hata" | sed -n '1p')"
+    if [ -f data/export/kuponlar.json ] && [ -f data/export/mac_detaylari.json ]; then
+      bilgi "Eldeki (eski) veriyle devam ediliyor."
+    else
+      dur "Veri yok. \"veri\" dalı henüz oluşmadıysa GitHub'da Actions → \"Veriyi güncelle\" → Run workflow ile bir kez çalıştır."
+    fi
+  fi
+}
+
 # ---------------------------------------------------------------- arayüz
 web_derle() {
   local kimlik="web/.next/BUILD_ID"
@@ -238,13 +285,17 @@ if [ "$HIZLI" -eq 1 ]; then
   [ -f data/export/kuponlar.json ] || dur "Veri yok. Önce ./kupon.sh çalıştır."
   python_kur
   web_kur
-  bilgi "Hızlı mod: oranlar güncellenmedi."
-else
+  bilgi "Hızlı mod: veri indirilmedi."
+elif [ "$YEREL" -eq 1 ]; then
   python_kur
   web_kur
   env_olustur
   veri_kur
   guncelle
+else
+  python_kur   # formlar (kupon oluştur, oranlarım) Python ile hesaplar; SQLite gerekmez
+  web_kur
+  veri_dalini_indir
 fi
 
 web_derle

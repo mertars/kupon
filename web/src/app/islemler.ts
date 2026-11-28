@@ -33,7 +33,8 @@ export async function kuponOner(_: IslemDurumu, fd: FormData): Promise<IslemDuru
   if (!/^[1-6]$/.test(kupon) || !/^[1-8]$/.test(mac)) return { durum: "hata", mesaj: "Kupon 1–6, maç 1–8 olmalı.", degerler };
   if (!GUN.test(bas) || !GUN.test(bit)) return { durum: "hata", mesaj: "Tarihler YYYY-AA-GG biçiminde olmalı.", degerler };
   if (bas > bit) return { durum: "hata", mesaj: "Başlangıç tarihi bitişten sonra olamaz.", degerler };
-  const args = ["kupon.oneri", "oner", "--kupon", kupon, "--mac", mac, "--bas", bas, "--bit", bit];
+  // Kaynak JSON: arayüzün gösterdiği maçlarla aynı veri; SQLite gerekmez (Mac'te veri "veri" dalından gelir).
+  const args = ["kupon.oneri", "oner", "--kupon", kupon, "--mac", mac, "--bas", bas, "--bit", bit, "--kaynak", "json"];
   const r = await pythonCalistir(args);
   if (!r.ok) return { durum: "hata", mesaj: sonSatirlar(r.stderr) || "Komut başarısız oldu.", komut: r.komut, degerler };
   refresh();

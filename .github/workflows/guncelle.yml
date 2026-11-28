@@ -1,0 +1,107 @@
+# Günlük veri güncelleme: Süper Lig verisi + oranlar + kuponlar → "veri" dalı.
+#
+# - Her gün 07:17 TSİ (04:17 UTC) ve elle (Actions → "Veriyi güncelle" → Run workflow).
+# - ODDS_API_KEY yalnızca GitHub Secret'tan, yalnızca oran adımına verilir; hiçbir adım
+#   onu yazdırmaz (set -x yok). Secret yoksa Süper Lig için yedek kaynak kullanılır.
+# - Kredi: ayda 500 sınırı kodda zorunlu; çekimden önce API'nin kendi sayacı okunur.
+# - "veri" dalı her çalıştırmada TEK commit olarak yeniden yazılır (orphan + force-push);
+#   yalnızca web'in okuduğu JSON'lar durur. SQLite commit edilmez.
+
+name: Veriyi güncelle
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veri-guncelle
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Istanbul
+      PYTHONIOENCODING: utf-8
+      ODDS_API_AYLIK_KREDI: "500"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: py/pyproject.toml
+
+      - name: Python paketleri
+        run: |
+          python -m venv py/.venv
+          py/.venv/bin/pip install -q --upgrade pip
+          py/.venv/bin/pip install -q -e "py[dev]"
+
+      - name: Ham CSV önbelleği
+        uses: actions/cache@v4
+        with:
+          path: data/ham
+          key: ham-${{ github.run_id }}
+          restore-keys: ham-
+
+      - name: Süper Lig verisini indir ve birleştir
+        run: py/.venv/bin/python -m kupon.veri hepsi
+
+      - name: Oranları çek
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          if [ -n "${ODDS_API_KEY:-}" ]; then
+            py/.venv/bin/python -m kupon.guncel cek
+          else
+            echo "::warning::ODDS_API_KEY secret tanımlı değil; yalnızca Süper Lig yedek kaynağı (fixtures.csv) kullanılıyor."
+            py/.venv/bin/python -m kupon.guncel yedek
+          fi
+          py/.venv/bin/python -m kupon.guncel kredi > "$RUNNER_TEMP/kredi.txt"
+          head -n 1 "$RUNNER_TEMP/kredi.txt"
+
+      - name: Kuponları oluştur
+        run: py/.venv/bin/python -m kupon.oneri oner --kupon 3 --mac 3
+
+      - name: Durum dosyası
+        run: |
+          py/.venv/bin/python - <<'PY'
+          import json, sqlite3, datetime as dt
+          from kupon import kopru
+          from kupon.ayarlar import DB_YOLU
+          from kupon.guncel import depo
+          con = depo.baglan(DB_YOLU)
+          cekimler = [dict(zip(("zaman_utc", "kaynak", "lig", "uc_nokta", "http", "maliyet", "kalan"), r)) for r in con.execute(
+              "SELECT zaman_utc, kaynak, lig, uc_nokta, http, maliyet, kalan FROM oran_cekimleri "
+              "WHERE zaman_utc >= ? ORDER BY zaman_utc", ((dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)).isoformat(),))]
+          kopru.zarf_yaz("guncelleme", cekimler, {
+              "bu_ay_kullanilan_kredi": depo.bu_ay_kullanilan(con),
+              "aylik_sinir": 500,
+              "calistirma": "${{ github.run_id }}",
+          }, kaynak="github-actions")
+          PY
+
+      - name: "'veri' dalına yayınla (tek commit, force-push)"
+        run: |
+          set -eu
+          for f in kuponlar.json mac_detaylari.json guncelleme.json; do
+            test -s "data/export/$f" || { echo "::error::data/export/$f üretilmedi"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/yayin"
+          cp data/export/kuponlar.json data/export/mac_detaylari.json data/export/guncelleme.json "$RUNNER_TEMP/yayin/"
+          git switch --orphan veri
+          git rm -rq --cached . 2>/dev/null || true
+          cp "$RUNNER_TEMP"/yayin/*.json .
+          git add -f kuponlar.json mac_detaylari.json guncelleme.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Veri: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f origin veri
+          git log --oneline -1
+          ls -la kuponlar.json mac_detaylari.json guncelleme.json
