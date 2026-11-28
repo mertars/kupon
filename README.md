@@ -7,6 +7,14 @@ veri kalitesi ve riskler gösterilir. Sonuç hiçbir zaman garanti edilmez.
 Proje kuralları: [CLAUDE.md](CLAUDE.md) · Kaynaklar ve limitler: [docs/arastirma.md](docs/arastirma.md) ·
 Veri kalitesi: [docs/veri_raporu.md](docs/veri_raporu.md)
 
+## Mac'te çalıştırma
+
+Gerekenler: Python 3.11+ ve Node.js 20+ (`brew install python@3.12 node`).
+
+    git clone https://github.com/mertars/kupon && cd kupon
+    ./kupon.sh            # ilk sefer kurar ve The Odds API anahtarını sorar; sonra oranları günceller ve arayüzü açar
+    ./kupon.sh --hizli    # güncellemeden yalnızca arayüzü açar (Ctrl+C ile kapanır)
+
 ## Durum
 
 | Katman | Durum |

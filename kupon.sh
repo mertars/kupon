@@ -1,0 +1,252 @@
+#!/usr/bin/env bash
+# Kupon — tek komutla kur, güncelle, arayüzü aç (macOS).
+#
+#   ./kupon.sh           ilk sefer: kurulum + veri; sonra: oranları güncelle, JSON üret, arayüzü aç
+#   ./kupon.sh --hizli   güncelleme yapmadan yalnızca arayüzü açar
+#
+# macOS'un varsayılan bash 3.2 sürümüyle uyumludur.
+set -euo pipefail
+
+KOK="$(cd "$(dirname "$0")" && pwd)"
+cd "$KOK"
+
+PY_MIN="3.11"
+NODE_MIN=20
+PORT="${KUPON_PORT:-3000}"
+VENV="$KOK/py/.venv"
+VPY="$VENV/bin/python"
+HIZLI=0
+VERI_YENI=0   # bu çalıştırmada geçmiş veri yeni indirildiyse 1 (aynı veri tekrar güncellenmez)
+
+case "${1:-}" in
+  "") ;;
+  --hizli) HIZLI=1 ;;
+  -h|--yardim|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "Bilinmeyen seçenek: $1 (kullanım: ./kupon.sh [--hizli])" >&2; exit 2 ;;
+esac
+
+adim() { printf '\n==> %s\n' "$*"; }
+bilgi() { printf '    %s\n' "$*"; }
+dur() { printf '\nHATA: %s\n' "$*" >&2; exit 1; }
+
+ozet_al() {  # dosya içeriğinin özeti (kurulumun güncel olup olmadığını anlamak için)
+  if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$@" | shasum -a 256 | cut -d' ' -f1
+  else sha256sum "$@" | sha256sum | cut -d' ' -f1; fi
+}
+
+# ---------------------------------------------------------------- gereksinimler
+python_bul() {
+  local aday
+  for aday in python3.14 python3.13 python3.12 python3.11 python3; do
+    if command -v "$aday" >/dev/null 2>&1 && \
+       "$aday" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
+      command -v "$aday"; return 0
+    fi
+  done
+  return 1
+}
+
+gereksinimleri_denetle() {
+  adim "Gereksinimler"
+  local eksik=0
+  if PY="$(python_bul)"; then
+    bilgi "Python: $("$PY" --version 2>&1) ($PY)"
+  else
+    bilgi "Python $PY_MIN veya üstü bulunamadı. Kurmak için: brew install python@3.12"
+    bilgi "  (Homebrew yoksa: https://brew.sh ya da https://www.python.org/downloads/macos/)"
+    eksik=1
+  fi
+  if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+    local surum
+    surum="$(node -p 'process.versions.node.split(".")[0]')"
+    if [ "$surum" -ge "$NODE_MIN" ]; then
+      bilgi "Node.js: $(node -v)"
+    else
+      bilgi "Node.js $(node -v) eski; $NODE_MIN veya üstü gerekli. Güncellemek için: brew install node"
+      eksik=1
+    fi
+  else
+    bilgi "Node.js bulunamadı ($NODE_MIN veya üstü gerekli). Kurmak için: brew install node"
+    bilgi "  (ya da https://nodejs.org)"
+    eksik=1
+  fi
+  [ "$eksik" -eq 0 ] || dur "Eksikleri kurup ./kupon.sh komutunu tekrar çalıştır."
+}
+
+# ---------------------------------------------------------------- kurulum (gerekirse)
+python_kur() {
+  local isaret="$VENV/.kupon_kurulum" ozet
+  ozet="$(ozet_al py/pyproject.toml)"
+  if [ -x "$VPY" ] && [ -f "$isaret" ] && [ "$(cat "$isaret")" = "$ozet" ]; then
+    return 0
+  fi
+  adim "Python ortamı kuruluyor (py/.venv)"
+  [ -x "$VPY" ] || "$PY" -m venv "$VENV"
+  "$VPY" -m pip install -q --upgrade pip
+  "$VPY" -m pip install -q -e "py[dev]"
+  printf '%s' "$ozet" > "$isaret"
+  bilgi "Tamam."
+}
+
+web_kur() {
+  local isaret="web/node_modules/.kupon_kurulum" ozet
+  ozet="$(ozet_al web/package.json web/package-lock.json)"
+  if [ -d web/node_modules ] && [ -f "$isaret" ] && [ "$(cat "$isaret")" = "$ozet" ]; then
+    return 0
+  fi
+  adim "Web paketleri kuruluyor (web/node_modules)"
+  (cd web && npm ci --no-audit --no-fund --loglevel=error)
+  printf '%s' "$ozet" > "$isaret"
+  bilgi "Tamam."
+}
+
+anahtar_var() {
+  [ -f .env ] && grep -Eq '^ODDS_API_KEY=.+' .env
+}
+
+env_olustur() {
+  [ -f .env ] && return 0
+  adim ".env oluşturuluyor"
+  cp .env.example .env
+  chmod 600 .env
+  bilgi "The Odds API anahtarı (ücretsiz: https://the-odds-api.com/#get-access)."
+  bilgi "Yazarken ekranda görünmez. Boş bırakırsan Süper Lig oranları yedek kaynaktan alınır,"
+  bilgi "Şampiyonlar Ligi gelmez; sonra .env dosyasına ODDS_API_KEY=... olarak yazabilirsin."
+  local anahtar="" satir gecici
+  printf '    ODDS_API_KEY: '
+  IFS= read -r -s anahtar || true
+  printf '\n'
+  anahtar="$(printf '%s' "$anahtar" | tr -d '[:space:]')"
+  if [ -n "$anahtar" ]; then
+    gecici="$(mktemp "$KOK/.env.XXXXXX")"
+    # Yalnızca bash yerleşik komutlarıyla yazılır: anahtar ekrana ve işlem listesine düşmez.
+    while IFS= read -r satir || [ -n "$satir" ]; do
+      case "$satir" in
+        ODDS_API_KEY=*) printf 'ODDS_API_KEY=%s\n' "$anahtar" ;;
+        *) printf '%s\n' "$satir" ;;
+      esac
+    done < .env > "$gecici"
+    chmod 600 "$gecici"
+    mv "$gecici" .env
+    bilgi "Anahtar .env dosyasına yazıldı."
+  else
+    bilgi "Anahtar girilmedi."
+  fi
+  anahtar=""
+}
+
+veri_kur() {
+  if [ -f data/kupon.sqlite ] && "$VPY" -c "
+import sqlite3, sys
+c = sqlite3.connect('data/kupon.sqlite')
+sys.exit(0 if c.execute(\"SELECT COUNT(*) FROM sqlite_master WHERE name='maclar'\").fetchone()[0] else 1)
+" 2>/dev/null; then
+    return 0
+  fi
+  adim "Süper Lig geçmiş verisi indiriliyor ve birleştiriliyor (football-data.co.uk, ~1 dk)"
+  calistir_ozetle 'İndirme|maclar:|Sorunlar' "$VPY" -m kupon.veri hepsi
+  VERI_YENI=1
+}
+
+# ---------------------------------------------------------------- güncelleme
+calistir_ozetle() {  # komutu çalıştırır; başarısızsa tüm çıktıyı gösterip durur, başarılıysa özet satırları
+  local desen="$1"; shift
+  local log
+  log="$(mktemp)"
+  if ! "$@" > "$log" 2>&1; then
+    cat "$log" >&2; rm -f "$log"
+    dur "Komut başarısız: $*"
+  fi
+  grep -E "$desen" "$log" | sed 's/^/    /' || true
+  rm -f "$log"
+}
+
+kredi_satiri() {
+  local cikti
+  cikti="$("$VPY" -m kupon.guncel kredi)"
+  printf '%s\n' "$cikti" | sed -n '1p'
+}
+
+guncelle() {
+  if [ "$VERI_YENI" -eq 0 ]; then
+    adim "Bu sezonun sonuçları güncelleniyor"
+    calistir_ozetle 'İndirme|maclar:|Sorunlar' "$VPY" -m kupon.veri hepsi
+  fi
+
+  if anahtar_var; then
+    adim "Oranlar güncelleniyor (The Odds API)"
+    bilgi "Önce:  $(kredi_satiri)"
+    # Kredi sınırı kodda zorunlu: aşılacaksa çağrı yapılmaz, Süper Lig için yedek kaynak kullanılır.
+    "$VPY" -m kupon.guncel cek
+    bilgi "Sonra: $(kredi_satiri)"
+  else
+    adim "Oranlar güncelleniyor (yedek: football-data.co.uk, yalnızca Süper Lig)"
+    bilgi "ODDS_API_KEY yok; Şampiyonlar Ligi oranları gelmez."
+    "$VPY" -m kupon.guncel yedek
+  fi
+
+  adim "Kuponlar oluşturuluyor (3×3, bugünden itibaren 3 gün)"
+  calistir_ozetle 'aday maç|JSON:' "$VPY" -m kupon.oneri oner --kupon 3 --mac 3
+}
+
+# ---------------------------------------------------------------- arayüz
+web_derle() {
+  local kimlik="web/.next/BUILD_ID"
+  if [ -f "$kimlik" ] && [ -z "$(find web/src web/package.json web/next.config.ts -newer "$kimlik" 2>/dev/null | head -1)" ]; then
+    return 0
+  fi
+  adim "Arayüz derleniyor"
+  (cd web && npm run build --silent >/dev/null) || dur "Derleme başarısız. Ayrıntı için: cd web && npm run build"
+  bilgi "Tamam."
+}
+
+port_dolu() {
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
+
+baslat() {
+  local p="$PORT" deneme=0
+  while port_dolu "$p"; do
+    p=$((p + 1)); deneme=$((deneme + 1))
+    [ "$deneme" -lt 20 ] || dur "Boş port bulunamadı ($PORT–$p)."
+  done
+  local adres="http://127.0.0.1:$p"
+  adim "Arayüz başlatılıyor: $adres"
+  (cd web && exec ./node_modules/.bin/next start -H 127.0.0.1 -p "$p") &
+  SUNUCU=$!
+  trap 'kill "$SUNUCU" 2>/dev/null || true' EXIT INT TERM
+  local i=0
+  until curl -s -o /dev/null "$adres"; do
+    i=$((i + 1))
+    if [ "$i" -gt 60 ] || ! kill -0 "$SUNUCU" 2>/dev/null; then dur "Sunucu başlamadı."; fi
+    sleep 0.5
+  done
+  if command -v open >/dev/null 2>&1; then
+    open "$adres"
+    bilgi "Tarayıcıda açıldı."
+  else
+    bilgi "Tarayıcıda aç: $adres"
+  fi
+  bilgi "Durdurmak için Ctrl+C."
+  wait "$SUNUCU"
+}
+
+# ---------------------------------------------------------------- akış
+gereksinimleri_denetle
+
+if [ "$HIZLI" -eq 1 ]; then
+  [ -x "$VPY" ] && [ -d web/node_modules ] || dur "Kurulum yok. Önce ./kupon.sh çalıştır."
+  [ -f data/export/kuponlar.json ] || dur "Veri yok. Önce ./kupon.sh çalıştır."
+  python_kur
+  web_kur
+  bilgi "Hızlı mod: oranlar güncellenmedi."
+else
+  python_kur
+  web_kur
+  env_olustur
+  veri_kur
+  guncelle
+fi
+
+web_derle
+baslat
