@@ -31,13 +31,14 @@ jobs:
                  && head -c 10 "$f" | grep -aq "Div"; then
                 echo "tamam $f $(wc -l < "$f") satır"
               else
-                echo "HATA $f"; hata=1
+                echo "HATA $f"; head -c 120 "$f" 2>/dev/null | od -c | head -4 || true; hata=1
               fi
             done
           done
           exit $hata
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: buyuk-lig-csv
           path: csv/
