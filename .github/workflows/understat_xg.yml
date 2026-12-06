@@ -1,0 +1,51 @@
+# Understat maç bazında xG (5 büyük lig) → indirilebilir artifact.
+#
+# - Yalnızca elle çalışır: gh workflow run understat_xg.yml
+# - Understat Türkiye'den "We will come back soon" sayfası döndürüyor; indirme GitHub sunucusunda.
+# - Hiçbir şey commit edilmez; dosyalar 7 gün artifact olarak durur.
+# - Mac'e indirme: gh run download <run-id> -n understat-xg -D ~/kupon/veri/understat
+
+name: Understat xG indir
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: İndir ve kontrol et
+        run: |
+          set -uo pipefail
+          mkdir -p xg
+          hata=0
+          for lig in EPL Bundesliga Serie_A La_liga Ligue_1; do
+            for s in 2023 2024 2025 2026; do
+              f="xg/${lig}_${s}.json"
+              curl -sSL --retry 3 --max-time 60 --compressed \
+                -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" \
+                -H "X-Requested-With: XMLHttpRequest" \
+                -H "Referer: https://understat.com/league/${lig}/${s}" \
+                -o "$f" "https://understat.com/getLeagueData/${lig}/${s}" || true
+              if python3 -c "import json,sys;d=json.load(open('$f'));print('tamam $f', len(d['dates']), 'maç')"; then :; else
+                echo "HATA $f (API)"; head -c 200 "$f" | tr '\n' ' '; echo
+                # yedek: eski tip sayfa (datesData gömülü)
+                curl -sSL --retry 3 --max-time 60 --compressed -A "Mozilla/5.0" \
+                  -o "xg/${lig}_${s}.html" "https://understat.com/league/${lig}/${s}" || true
+                grep -c "datesData" "xg/${lig}_${s}.html" || hata=1
+              fi
+              sleep 1
+            done
+          done
+          exit $hata
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: understat-xg
+          path: xg/
+          retention-days: 7
