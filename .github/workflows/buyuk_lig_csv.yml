@@ -1,0 +1,44 @@
+# 5 büyük lig CSV'leri (football-data.co.uk) → indirilebilir artifact.
+#
+# - Yalnızca elle çalışır: gh workflow run buyuk_lig_csv.yml
+# - football-data.co.uk Türkiye'den erişime kapalı; indirme GitHub sunucusunda yapılır.
+# - Hiçbir şey commit edilmez; dosyalar 7 gün artifact olarak durur.
+# - Mac'e indirme: gh run download <run-id> -n buyuk-lig-csv -D ~/kupon/veri
+
+name: Büyük lig CSV indir
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: İndir ve kontrol et
+        run: |
+          set -euo pipefail
+          mkdir -p csv
+          hata=0
+          for s in 2324 2425 2526 2627; do
+            for l in E0 D1 I1 SP1 F1; do
+              f="csv/${l}_${s}.csv"
+              if curl -fsS --retry 3 --max-time 60 -A "kupon-veri/0.1" -o "$f" \
+                   "https://www.football-data.co.uk/mmz4281/${s}/${l}.csv" \
+                 && head -c 10 "$f" | grep -aq "Div"; then
+                echo "tamam $f $(wc -l < "$f") satır"
+              else
+                echo "HATA $f"; hata=1
+              fi
+            done
+          done
+          exit $hata
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buyuk-lig-csv
+          path: csv/
+          retention-days: 7
