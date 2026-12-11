@@ -1,0 +1,469 @@
+{
+ "sema": 2,
+ "ad": "kuponlar",
+ "olusturulma": "2026-12-11T21:03:24+00:00",
+ "kaynak": "kupon.sqlite",
+ "satir_sayisi": 3,
+ "veri": [
+  {
+   "kupon_id": "K1",
+   "profil": "dusuk_risk",
+   "profil_adi": "Düşük risk",
+   "profil_bandi": [
+    0.6,
+    1.0
+   ],
+   "secimler": [
+    {
+     "olay_id": "022b0aa470032a22dd22a0c55d67e88a",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-12T19:00:00+03:00",
+     "ev": "Eyüpspor",
+     "deplasman": "Galatasaray",
+     "ev_kaynak_ad": "Eyüpspor",
+     "dep_kaynak_ad": "Galatasaray",
+     "ev_id": "eyupspor",
+     "dep_id": "galatasaray",
+     "pazar": "1x2",
+     "secim": "2",
+     "secim_adi": "2 (deplasman)",
+     "secim_gosterim": "MS 2 · Galatasaray",
+     "olasilik": 0.8648,
+     "oran": 1.13,
+     "bahisci": "Pinnacle",
+     "bahisci_marji": 0.0433,
+     "en_iyi_oran": 1.15,
+     "en_iyi_bahisci": "Betfair",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.7469,
+      "elo": 0.7771,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [
+      "Model ile piyasa 12 puan farklı: belirsizlik işareti"
+     ],
+     "uyari_etiketleri": [
+      "Model farklı"
+     ]
+    },
+    {
+     "olay_id": "105017f62df20b24ece1e98dd16f65dc",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-13T16:00:00+03:00",
+     "ev": "Çaykur Rizespor",
+     "deplasman": "Başakşehir",
+     "ev_kaynak_ad": "Çaykur Rizespor",
+     "dep_kaynak_ad": "Basaksehir",
+     "ev_id": "rizespor",
+     "dep_id": "basaksehir",
+     "pazar": "au",
+     "secim": "UST",
+     "secim_adi": "2,5 üst",
+     "secim_gosterim": "2,5 Üst",
+     "olasilik": 0.6676,
+     "oran": 1.42,
+     "bahisci": "Ortalama (2 bahisçi)",
+     "bahisci_marji": 0.0732,
+     "en_iyi_oran": 1.42,
+     "en_iyi_bahisci": "Betsson",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.6134,
+      "elo": null,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [
+      "2,5 alt/üst için Pinnacle oranı yok; referans Ortalama (2 bahisçi), marj %7,3",
+      "2,5 alt/üst: yalnızca 2 bahisçi var"
+     ],
+     "uyari_etiketleri": [
+      "A/Ü ref: ortalama",
+      "A/Ü: az bahisçi"
+     ]
+    },
+    {
+     "olay_id": "97e574d368d4ca9ddae197fe07a05e44",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-13T19:00:00+03:00",
+     "ev": "Fenerbahçe",
+     "deplasman": "Trabzonspor",
+     "ev_kaynak_ad": "Fenerbahce",
+     "dep_kaynak_ad": "Trabzonspor",
+     "ev_id": "fenerbahce",
+     "dep_id": "trabzonspor",
+     "pazar": "au",
+     "secim": "UST",
+     "secim_adi": "2,5 üst",
+     "secim_gosterim": "2,5 Üst",
+     "olasilik": 0.6766,
+     "oran": 1.4,
+     "bahisci": "Ortalama (2 bahisçi)",
+     "bahisci_marji": 0.0753,
+     "en_iyi_oran": 1.4,
+     "en_iyi_bahisci": "Betsson",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.6433,
+      "elo": null,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [
+      "2,5 alt/üst için Pinnacle oranı yok; referans Ortalama (2 bahisçi), marj %7,5",
+      "2,5 alt/üst: yalnızca 2 bahisçi var"
+     ],
+     "uyari_etiketleri": [
+      "A/Ü ref: ortalama",
+      "A/Ü: az bahisçi"
+     ]
+    }
+   ],
+   "birlesik_olasilik": 0.39067,
+   "kaybetme_olasiligi": 0.60933,
+   "birlesik_oran": 2.246,
+   "adil_oran": 2.56,
+   "beklenen_getiri": -0.12239,
+   "en_iyi_oranlarla_birlesik_oran": 2.286,
+   "en_iyi_oranlarla_beklenen_getiri": -0.10686,
+   "risk_seviyesi": "düşük",
+   "uyarilar": [
+    "2 maç aynı gün (13.12.2026)",
+    "Tüm maçlar aynı ligde (Süper Lig)"
+   ],
+   "uyari_etiketleri": [
+    "Aynı gün",
+    "Aynı lig"
+   ]
+  },
+  {
+   "kupon_id": "K2",
+   "profil": "dengeli",
+   "profil_adi": "Dengeli",
+   "profil_bandi": [
+    0.45,
+    0.6
+   ],
+   "secimler": [
+    {
+     "olay_id": "3d638be17e2915d1d80ad916bd21aaf3",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-12T13:30:00+03:00",
+     "ev": "Erzurumspor FK",
+     "deplasman": "Kasımpaşa",
+     "ev_kaynak_ad": "Erzurum BB",
+     "dep_kaynak_ad": "Kasimpasa SK",
+     "ev_id": "erzurumspor_fk",
+     "dep_id": "kasimpasa",
+     "pazar": "au",
+     "secim": "ALT",
+     "secim_adi": "2,5 alt",
+     "secim_gosterim": "2,5 Alt",
+     "olasilik": 0.5474,
+     "oran": 1.7157142857142857,
+     "bahisci": "Ortalama (14 bahisçi)",
+     "bahisci_marji": 0.0708,
+     "en_iyi_oran": 1.81,
+     "en_iyi_bahisci": "1xBet",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.5835,
+      "elo": null,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [
+      "2,5 alt/üst için Pinnacle oranı yok; referans Ortalama (14 bahisçi), marj %7,1",
+      "Erzurumspor FK: son 4 yılda yalnızca 14 lig maçı, model için az veri"
+     ],
+     "uyari_etiketleri": [
+      "A/Ü ref: ortalama",
+      "Az veri"
+     ]
+    },
+    {
+     "olay_id": "1ecd00743f9c036a5618d96b3a362bb8",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-12T16:00:00+03:00",
+     "ev": "Alanyaspor",
+     "deplasman": "Samsunspor",
+     "ev_kaynak_ad": "Alanyaspor",
+     "dep_kaynak_ad": "Samsunspor",
+     "ev_id": "alanyaspor",
+     "dep_id": "samsunspor",
+     "pazar": "au",
+     "secim": "UST",
+     "secim_adi": "2,5 üst",
+     "secim_gosterim": "2,5 Üst",
+     "olasilik": 0.524,
+     "oran": 1.85,
+     "bahisci": "Pinnacle",
+     "bahisci_marji": 0.0332,
+     "en_iyi_oran": 1.89,
+     "en_iyi_bahisci": "1xBet",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.4925,
+      "elo": null,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [],
+     "uyari_etiketleri": []
+    },
+    {
+     "olay_id": "54b31bc083b69dd4ee852c07153fc05c",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-13T13:30:00+03:00",
+     "ev": "Kocaelispor",
+     "deplasman": "Gençlerbirliği",
+     "ev_kaynak_ad": "Kocaelispor",
+     "dep_kaynak_ad": "Genclerbirligi SK",
+     "ev_id": "kocaelispor",
+     "dep_id": "genclerbirligi",
+     "pazar": "1x2",
+     "secim": "1",
+     "secim_adi": "1 (ev sahibi)",
+     "secim_gosterim": "MS 1 · Kocaelispor",
+     "olasilik": 0.5487,
+     "oran": 1.76,
+     "bahisci": "Pinnacle",
+     "bahisci_marji": 0.0503,
+     "en_iyi_oran": 1.81,
+     "en_iyi_bahisci": "1xBet",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.4535,
+      "elo": 0.5512,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [],
+     "uyari_etiketleri": []
+    }
+   ],
+   "birlesik_olasilik": 0.15739,
+   "kaybetme_olasiligi": 0.84261,
+   "birlesik_oran": 5.586,
+   "adil_oran": 6.353,
+   "beklenen_getiri": -0.12074,
+   "en_iyi_oranlarla_birlesik_oran": 6.192,
+   "en_iyi_oranlarla_beklenen_getiri": -0.02544,
+   "risk_seviyesi": "orta",
+   "uyarilar": [
+    "2 maç aynı gün (12.12.2026)",
+    "Tüm maçlar aynı ligde (Süper Lig)"
+   ],
+   "uyari_etiketleri": [
+    "Aynı gün",
+    "Aynı lig"
+   ]
+  },
+  {
+   "kupon_id": "K3",
+   "profil": "yuksek_oran",
+   "profil_adi": "Yüksek oran",
+   "profil_bandi": [
+    0.28,
+    0.45
+   ],
+   "secimler": [
+    {
+     "olay_id": "99d848d898eb91d58263d1667d614bf0",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-13T16:00:00+03:00",
+     "ev": "Göztepe",
+     "deplasman": "Konyaspor",
+     "ev_kaynak_ad": "Goztepe",
+     "dep_kaynak_ad": "Torku Konyaspor",
+     "ev_id": "goztepe",
+     "dep_id": "konyaspor",
+     "pazar": "1x2",
+     "secim": "X",
+     "secim_adi": "X (beraberlik)",
+     "secim_gosterim": "MS X · Beraberlik",
+     "olasilik": 0.2661,
+     "oran": 3.55,
+     "bahisci": "Pinnacle",
+     "bahisci_marji": 0.0492,
+     "en_iyi_oran": 3.7,
+     "en_iyi_bahisci": "1xBet",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.2696,
+      "elo": 0.2452,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [],
+     "uyari_etiketleri": []
+    },
+    {
+     "olay_id": "105017f62df20b24ece1e98dd16f65dc",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-13T16:00:00+03:00",
+     "ev": "Çaykur Rizespor",
+     "deplasman": "Başakşehir",
+     "ev_kaynak_ad": "Çaykur Rizespor",
+     "dep_kaynak_ad": "Basaksehir",
+     "ev_id": "rizespor",
+     "dep_id": "basaksehir",
+     "pazar": "1x2",
+     "secim": "1",
+     "secim_adi": "1 (ev sahibi)",
+     "secim_gosterim": "MS 1 · Çaykur Rizespor",
+     "olasilik": 0.4416,
+     "oran": 2.18,
+     "bahisci": "Pinnacle",
+     "bahisci_marji": 0.0476,
+     "en_iyi_oran": 2.21,
+     "en_iyi_bahisci": "Codere (IT)",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.3194,
+      "elo": 0.3259,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [
+      "Model ile piyasa 12 puan farklı: belirsizlik işareti"
+     ],
+     "uyari_etiketleri": [
+      "Model farklı"
+     ]
+    },
+    {
+     "olay_id": "8d9df539be577e09b30caf4c40cf429b",
+     "lig": "super_lig",
+     "lig_adi": "Süper Lig",
+     "lig_kisa": "SL",
+     "baslangic_tr": "2026-12-14T20:00:00+03:00",
+     "ev": "Gaziantep FK",
+     "deplasman": "Beşiktaş",
+     "ev_kaynak_ad": "Gazişehir Gaziantep",
+     "dep_kaynak_ad": "Besiktas JK",
+     "ev_id": "gaziantep_fk",
+     "dep_id": "besiktas",
+     "pazar": "au",
+     "secim": "ALT",
+     "secim_adi": "2,5 alt",
+     "secim_gosterim": "2,5 Alt",
+     "olasilik": 0.3583,
+     "oran": 2.52,
+     "bahisci": "Ortalama (2 bahisçi)",
+     "bahisci_marji": 0.0771,
+     "en_iyi_oran": 2.52,
+     "en_iyi_bahisci": "Betsson",
+     "oran_kaynagi": "oddsapi",
+     "oran_cekim_zamani_utc": "2026-12-11T21:02:53+00:00",
+     "model_ikincil": {
+      "dixon_coles": 0.4561,
+      "elo": null,
+      "not": "İkincil bilgi; geriye dönük testte piyasayı geçmedi."
+     },
+     "uyarilar": [
+      "2,5 alt/üst için Pinnacle oranı yok; referans Ortalama (2 bahisçi), marj %7,7",
+      "2,5 alt/üst: yalnızca 2 bahisçi var"
+     ],
+     "uyari_etiketleri": [
+      "A/Ü ref: ortalama",
+      "A/Ü: az bahisçi"
+     ]
+    }
+   ],
+   "birlesik_olasilik": 0.0421,
+   "kaybetme_olasiligi": 0.9579,
+   "birlesik_oran": 19.502,
+   "adil_oran": 23.752,
+   "beklenen_getiri": -0.17894,
+   "en_iyi_oranlarla_birlesik_oran": 20.606,
+   "en_iyi_oranlarla_beklenen_getiri": -0.13247,
+   "risk_seviyesi": "yüksek",
+   "uyarilar": [
+    "1 seçim profil bandı dışından (%28–%45 bandında yeterli maç yok)",
+    "1 maç başka bir kuponda da var: kuponlar birbirinden bağımsız değil",
+    "2 maç aynı gün (13.12.2026)",
+    "Tüm maçlar aynı ligde (Süper Lig)"
+   ],
+   "uyari_etiketleri": [
+    "Bant dışı",
+    "Maç tekrarı",
+    "Aynı gün",
+    "Aynı lig"
+   ]
+  }
+ ],
+ "ust_bilgi": {
+  "set_id": "20261211T210324Z",
+  "istek": {
+   "kupon_sayisi": 3,
+   "mac_sayisi": 3,
+   "baslangic": "2026-12-12",
+   "bitis": "2026-12-15"
+  },
+  "aday_mac_sayisi": 8,
+  "kurallar": {
+   "profiller": {
+    "dusuk_risk": {
+     "ad": "Düşük risk",
+     "p_min": 0.6,
+     "p_max": 1.0
+    },
+    "dengeli": {
+     "ad": "Dengeli",
+     "p_min": 0.45,
+     "p_max": 0.6
+    },
+    "yuksek_oran": {
+     "ad": "Yüksek oran",
+     "p_min": 0.28,
+     "p_max": 0.45
+    }
+   },
+   "risk_esikleri": [
+    [
+     0.3,
+     "düşük"
+    ],
+    [
+     0.12,
+     "orta"
+    ],
+    [
+     0.04,
+     "yüksek"
+    ],
+    [
+     0.0,
+     "çok yüksek"
+    ]
+   ]
+  },
+  "notlar": [
+   "Olasılıklar piyasanın marjsız (Shin yöntemi) olasılıklarıdır; model tahmini değildir.",
+   "Model (Dixon-Coles / Elo) yalnızca ikincil bilgidir: geriye dönük testte piyasayı geçmediği için hiçbir seçim modele göre öne çıkarılmaz.",
+   "Şampiyonlar Ligi maçlarında model ve geçmiş veri yok; yalnızca piyasa olasılığı kullanılır.",
+   "Birleşik olasılık maçların birbirinden bağımsız olduğu varsayımıyla hesaplanır.",
+   "Beklenen getiri bahisçi marjı yüzünden normalde negatiftir. Olasılıklar tahmindir; kayıp her zaman mümkündür."
+  ],
+  "kaynak": "sqlite"
+ }
+}
