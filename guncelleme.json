@@ -1,0 +1,41 @@
+{
+ "sema": 2,
+ "ad": "guncelleme",
+ "olusturulma": "2026-12-19T10:10:06+00:00",
+ "kaynak": "github-actions",
+ "satir_sayisi": 3,
+ "veri": [
+  {
+   "zaman_utc": "2026-12-19T10:09:45+00:00",
+   "kaynak": "oddsapi",
+   "lig": null,
+   "uc_nokta": "/sports",
+   "http": 200,
+   "maliyet": 0,
+   "kalan": 432
+  },
+  {
+   "zaman_utc": "2026-12-19T10:09:45+00:00",
+   "kaynak": "oddsapi",
+   "lig": "super_lig",
+   "uc_nokta": "/sports/soccer_turkey_super_league/odds",
+   "http": 200,
+   "maliyet": 2,
+   "kalan": 430
+  },
+  {
+   "zaman_utc": "2026-12-19T10:09:46+00:00",
+   "kaynak": "oddsapi",
+   "lig": "sampiyonlar_ligi",
+   "uc_nokta": "/sports/soccer_uefa_champs_league/odds",
+   "http": 200,
+   "maliyet": 2,
+   "kalan": 428
+  }
+ ],
+ "ust_bilgi": {
+  "bu_ay_kullanilan_kredi": 72,
+  "aylik_sinir": 500,
+  "calistirma": "50474526955"
+ }
+}
