@@ -1,0 +1,118 @@
+{
+ "sema": 2,
+ "ad": "kuponlar",
+ "olusturulma": "2026-12-26T11:05:49+00:00",
+ "kaynak": "kupon.sqlite",
+ "satir_sayisi": 3,
+ "veri": [
+  {
+   "kupon_id": "K1",
+   "profil": "dusuk_risk",
+   "profil_adi": "Düşük risk",
+   "profil_bandi": [
+    0.6,
+    1.0
+   ],
+   "secimler": [],
+   "uyarilar": [
+    "İstenen 3 maç yerine 0 maç bulunabildi",
+    "Uygun maç yok"
+   ],
+   "uyari_etiketleri": [
+    "Eksik maç",
+    "Maç yok"
+   ]
+  },
+  {
+   "kupon_id": "K2",
+   "profil": "dengeli",
+   "profil_adi": "Dengeli",
+   "profil_bandi": [
+    0.45,
+    0.6
+   ],
+   "secimler": [],
+   "uyarilar": [
+    "İstenen 3 maç yerine 0 maç bulunabildi",
+    "Uygun maç yok"
+   ],
+   "uyari_etiketleri": [
+    "Eksik maç",
+    "Maç yok"
+   ]
+  },
+  {
+   "kupon_id": "K3",
+   "profil": "yuksek_oran",
+   "profil_adi": "Yüksek oran",
+   "profil_bandi": [
+    0.28,
+    0.45
+   ],
+   "secimler": [],
+   "uyarilar": [
+    "İstenen 3 maç yerine 0 maç bulunabildi",
+    "Uygun maç yok"
+   ],
+   "uyari_etiketleri": [
+    "Eksik maç",
+    "Maç yok"
+   ]
+  }
+ ],
+ "ust_bilgi": {
+  "set_id": "20261226T110549Z",
+  "istek": {
+   "kupon_sayisi": 3,
+   "mac_sayisi": 3,
+   "baslangic": "2026-12-26",
+   "bitis": "2026-12-29"
+  },
+  "aday_mac_sayisi": 0,
+  "kurallar": {
+   "profiller": {
+    "dusuk_risk": {
+     "ad": "Düşük risk",
+     "p_min": 0.6,
+     "p_max": 1.0
+    },
+    "dengeli": {
+     "ad": "Dengeli",
+     "p_min": 0.45,
+     "p_max": 0.6
+    },
+    "yuksek_oran": {
+     "ad": "Yüksek oran",
+     "p_min": 0.28,
+     "p_max": 0.45
+    }
+   },
+   "risk_esikleri": [
+    [
+     0.3,
+     "düşük"
+    ],
+    [
+     0.12,
+     "orta"
+    ],
+    [
+     0.04,
+     "yüksek"
+    ],
+    [
+     0.0,
+     "çok yüksek"
+    ]
+   ]
+  },
+  "notlar": [
+   "Olasılıklar piyasanın marjsız (Shin yöntemi) olasılıklarıdır; model tahmini değildir.",
+   "Model (Dixon-Coles / Elo) yalnızca ikincil bilgidir: geriye dönük testte piyasayı geçmediği için hiçbir seçim modele göre öne çıkarılmaz.",
+   "Şampiyonlar Ligi maçlarında model ve geçmiş veri yok; yalnızca piyasa olasılığı kullanılır.",
+   "Birleşik olasılık maçların birbirinden bağımsız olduğu varsayımıyla hesaplanır.",
+   "Beklenen getiri bahisçi marjı yüzünden normalde negatiftir. Olasılıklar tahmindir; kayıp her zaman mümkündür."
+  ],
+  "kaynak": "sqlite"
+ }
+}
